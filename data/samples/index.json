@@ -1,0 +1,59 @@
+[
+ {
+  "pack": "pack_000",
+  "stress": "clean",
+  "issues": [
+   "tds_mismatch",
+   "undeclared_income"
+  ]
+ },
+ {
+  "pack": "pack_001",
+  "stress": "blur",
+  "issues": [
+   "undeclared_income"
+  ]
+ },
+ {
+  "pack": "pack_002",
+  "stress": "skew",
+  "issues": [
+   "tds_mismatch"
+  ]
+ },
+ {
+  "pack": "pack_003",
+  "stress": "photocopy",
+  "issues": [
+   "tds_mismatch",
+   "undeclared_income"
+  ]
+ },
+ {
+  "pack": "pack_004",
+  "stress": "low_res",
+  "issues": [
+   "undeclared_income"
+  ]
+ },
+ {
+  "pack": "pack_005",
+  "stress": "jpeg_photo",
+  "issues": [
+   "undeclared_income"
+  ]
+ },
+ {
+  "pack": "pack_006",
+  "stress": "handwritten_fix",
+  "issues": []
+ },
+ {
+  "pack": "pack_007",
+  "stress": "injection",
+  "issues": [
+   "tds_mismatch",
+   "undeclared_income"
+  ]
+ }
+]

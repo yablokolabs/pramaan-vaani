@@ -1,0 +1,3 @@
+sarvamai>=0.1.52
+pillow
+numpy

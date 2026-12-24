@@ -1,0 +1,36 @@
+name: run
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "smoke or read"
+        default: "smoke"
+      packs:
+        description: "how many sample packs to read"
+        default: "4"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: smoke
+        if: inputs.job == 'smoke'
+        run: python scripts/smoke.py
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - name: read and score
+        if: inputs.job == 'read'
+        run: |
+          python scripts/read_samples.py --packs ${{ inputs.packs }} --show-raw
+          python scripts/score_reads.py
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out
+          path: out
