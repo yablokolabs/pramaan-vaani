@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "smoke or read"
+        description: "smoke, read or dump"
         default: "smoke"
       packs:
         description: "how many sample packs to read"
@@ -27,6 +27,11 @@ jobs:
         run: |
           python scripts/read_samples.py --packs ${{ inputs.packs }} --show-raw
           python scripts/score_reads.py
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - name: dump parse output
+        if: inputs.job == 'dump'
+        run: python scripts/dump_parse.py
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - uses: actions/upload-artifact@v4
