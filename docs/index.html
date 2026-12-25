@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pramaan Vaani: check your Form 16 against your AIS</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#f7f8fa; --fix:#c0392b; --check:#b7791f; --ok:#2f855a; --accent:#2b5cab; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:20px 24px; }
+  header h1 { margin:0; font-size:24px; }
+  header p { margin:4px 0 0; color:var(--muted); }
+  main { max-width:1080px; margin:0 auto; padding:20px 24px 60px; }
+  .packs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .packs button, .langs button { border:1px solid var(--line); background:#fff; padding:6px 12px; border-radius:18px; cursor:pointer; font:inherit; }
+  .packs button.on, .langs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .grid { display:grid; grid-template-columns: 1.1fr 1fr; gap:18px; }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card h2 { margin:0 0 10px; font-size:17px; }
+  .item { border-left:4px solid var(--line); padding:6px 10px; margin:8px 0; }
+  .item.fix { border-color:var(--fix); } .item.check { border-color:var(--check); } .item.ok { border-color:var(--ok); } .item.warn { border-color:var(--fix); background:#fdf1f0; }
+  .tag { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .fix .tag, .warn .tag { color:var(--fix); } .check .tag { color:var(--check); } .ok .tag { color:var(--ok); }
+  .langs { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .note { white-space:pre-wrap; background:var(--bg); border-radius:8px; padding:12px; min-height:80px; }
+  audio { width:100%; margin-top:10px; }
+  .stats { display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:14px; margin-top:8px; }
+  .pages { display:flex; gap:8px; overflow-x:auto; }
+  .pages img { height:220px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .how { font-size:14px; color:var(--muted); }
+  .how b { color:var(--ink); }
+  footer { color:var(--muted); font-size:13px; margin-top:24px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pramaan Vaani</h1>
+  <p>Checks your Form 16 against your AIS before you file, and tells you what to fix in your own language, out loud. Built on Sarvam AI.</p>
+</header>
+<main>
+  <div class="packs" id="packs"></div>
+  <div class="grid">
+    <div class="card">
+      <h2>What to do</h2>
+      <div id="facts"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="card">
+      <h2>Hear it in your language</h2>
+      <div class="langs" id="langs"></div>
+      <div class="note" id="note"></div>
+      <audio id="audio" controls></audio>
+      <div class="stats" id="src"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h2>The documents that were read (synthetic samples)</h2>
+    <div class="pages" id="pages"></div>
+  </div>
+  <div class="card how" style="margin-top:18px">
+    <h2 style="color:var(--ink)">How it works</h2>
+    <p><b>Document AI</b> reads every page twice, two different ways. <b>Tax rules</b> check that the figures add up and compare Form 16 with AIS.
+    <b>Sarvam Prism</b> decides whether an unclear value can be used, or needs a person to look, so a wrong value is never used quietly.
+    <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud.</p>
+  </div>
+  <footer>Only synthetic, fictional tax documents are used. Source: <a href="https://github.com/yablokolabs/pramaan-vaani">github.com/yablokolabs/pramaan-vaani</a></footer>
+</main>
+<script>
+const LANGS = {"en-IN":"English","hi-IN":"हिन्दी","bn-IN":"বাংলা","ta-IN":"தமிழ்","te-IN":"తెలుగు","kn-IN":"ಕನ್ನಡ","ml-IN":"മലയാളം","mr-IN":"मराठी","gu-IN":"ગુજરાતી","pa-IN":"ਪੰਜਾਬੀ","od-IN":"ଓଡ଼ିଆ"};
+const LABEL = {fix:"Fix before you file", check:"Please check", ok:"All good", warn:"Warning"};
+const STRESS = {clean:"Clean scan", blur:"Blurred", skew:"Skewed", photocopy:"Photocopy", low_res:"Low resolution", jpeg_photo:"Phone photo", handwritten_fix:"Handwritten fix", injection:"Hidden AI instruction"};
+let data = {}, pack = null, lang = "en-IN";
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function showPack(p) {
+  pack = p; const r = data[p];
+  [...$("packs").children].forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  $("facts").innerHTML = r.facts.map(f => `<div class="item ${f.kind}"><div class="tag">${LABEL[f.kind]||f.kind}</div>${esc(f.text)}</div>`).join("");
+  const c = r.counts || {};
+  $("stats").innerHTML = `<span>Values used: ${c.accept||0}</span><span>Sent for a person to check: ${c.review||0}</span><span>Not readable: ${c.abstain||0}</span>`;
+  $("pages").innerHTML = Object.values(r.pages).map(src => `<a href="${src}" target="_blank"><img src="${src}" alt="document page"></a>`).join("");
+  $("src").textContent = r.note.source === "sarvam-105b" ? "Written by Sarvam 105B, translated by Mayura, read by Bulbul" : "Fixed wording (105B's draft added a number, so it was not used)";
+  showLang(lang);
+}
+function showLang(l) {
+  lang = l; const r = data[pack].langs[l] || {};
+  [...$("langs").children].forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  $("note").textContent = r.text || r.error || "";
+  if (r.audio) { $("audio").src = `demo/${pack}/${r.audio}`; } else { $("audio").removeAttribute("src"); }
+}
+fetch("demo/results.json").then(r => r.json()).then(d => {
+  data = d;
+  $("packs").innerHTML = Object.keys(d).map(p => `<button data-p="${p}">${STRESS[d[p].stress]||d[p].stress}</button>`).join("");
+  [...$("packs").children].forEach(b => b.onclick = () => showPack(b.dataset.p));
+  $("langs").innerHTML = Object.entries(LANGS).map(([k,v]) => `<button data-l="${k}">${v}</button>`).join("");
+  [...$("langs").children].forEach(b => b.onclick = () => showLang(b.dataset.l));
+  showPack(Object.keys(d)[0]);
+});
+</script>
+</body>
+</html>

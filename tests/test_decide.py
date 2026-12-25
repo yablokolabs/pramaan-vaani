@@ -87,3 +87,29 @@ def test_ocr_slip_in_the_sft_code_and_header_in_name_cell_are_tidied():
     md = tidy_markdown("5FT-016 Interest income (savings) - Canara Bank 4,164.00")
     assert extract("ais", md)["sft_interest"] == 4164
     assert tidy_values({"employer_name": "NAME AND ADDRESS OF THE EMPLOYER KAVERI SOFTWARE PVT LTD"})["employer_name"] == "KAVERI SOFTWARE PVT LTD"
+
+
+def test_explain_keeps_105b_from_adding_numbers():
+    from vaani import explain as ex
+
+    class Chat:
+        def __init__(self, text): self.text = text
+        def completions(self, **kw):
+            return {"choices": [{"message": {"content": self.text}}]}
+
+    class C:
+        def __init__(self, text): self.chat = Chat(text)
+
+    items = [{"kind": "fix", "text": "For Q1, your Form 16 shows tax deducted of Rs 26,994, but your AIS shows Rs 24,294, a gap of Rs 2,700."}]
+    good = ex.explain(C("Your Q1 tax credit is short by Rs 2,700: Form 16 says Rs 26,994, AIS says Rs 24,294."), items)
+    assert good["source"] == "sarvam-105b"
+    bad = ex.explain(C("You may owe a penalty of Rs 10,000 under section 234F."), items)
+    assert bad["source"] == "fixed" and "26,994" in bad["text"]
+
+
+def test_facts_name_the_gap_and_say_what_to_do():
+    from vaani.explain import facts
+    res = {"issues": [{"type": "tds_mismatch", "quarter": "Q1", "form16_tds": 26994, "ais_tds": 24294, "status": "finding"}],
+           "decided": {"ais": {"decisions": {}, "guard": []}}}
+    f = facts(res)
+    assert f[0]["kind"] == "fix" and "Rs 2,700" in f[0]["text"] and "employer" in f[0]["text"]
