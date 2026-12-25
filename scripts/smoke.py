@@ -23,7 +23,7 @@ def step(name, fn):
         report[name] = {"ok": False, "error": f"{type(e).__name__} {getattr(e, 'status_code', '')}: {getattr(e, 'body', e)}"[:600]}
     print(name, "ok" if report[name]["ok"] else "FAILED: " + report[name]["error"], f"({time.time() - t:.1f}s)")
 
-step("sarvam_105b", lambda: c.chat.completions(model="sarvam-105b", reasoning_effort="none", max_tokens=60,
+step("sarvam_105b", lambda: c.chat.completions(model="sarvam-105b", reasoning_effort="low", max_tokens=60,
      messages=[{"role": "user", "content": "In one short sentence: what is Form 16 in India?"}]).choices[0].message.content)
 step("mayura", lambda: c.text.translate(input="Your employer filed less TDS than your Form 16 shows.",
      source_language_code="en-IN", target_language_code="kn-IN", model="mayura:v1").translated_text)
