@@ -82,7 +82,7 @@ function showPack(p) {
   const c = r.counts || {};
   $("stats").innerHTML = `<span>Values used: ${c.accept||0}</span><span>Sent for a person to check: ${c.review||0}</span><span>Not readable: ${c.abstain||0}</span>`;
   $("pages").innerHTML = Object.values(r.pages).map(src => `<a href="${src}" target="_blank"><img src="${src}" alt="document page"></a>`).join("");
-  $("src").textContent = r.note.source === "sarvam-105b" ? "Written by Sarvam 105B, translated by Mayura, read by Bulbul" : "Fixed wording (105B's draft added a number, so it was not used)";
+  $("src").textContent = r.note.source === "sarvam-105b" ? "Written by Sarvam 105B, translated by Mayura, read by Bulbul" : "Fixed wording: 105B's draft was not used (" + (r.note.why || "") + ")";
   showLang(lang);
 }
 function showLang(l) {
