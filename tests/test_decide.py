@@ -80,3 +80,10 @@ def test_planted_issues_are_found_when_values_are_accepted():
     r = check_pack(c, SAMPLES / "pack_000", readings=readings)
     got = {(i["type"], i.get("quarter")) for i in r["issues"] if i["status"] == "finding"}
     assert got == {("tds_mismatch", "Q1"), ("undeclared_income", None)}
+
+
+def test_ocr_slip_in_the_sft_code_and_header_in_name_cell_are_tidied():
+    from vaani.doc_reader import tidy_markdown, tidy_values
+    md = tidy_markdown("5FT-016 Interest income (savings) - Canara Bank 4,164.00")
+    assert extract("ais", md)["sft_interest"] == 4164
+    assert tidy_values({"employer_name": "NAME AND ADDRESS OF THE EMPLOYER KAVERI SOFTWARE PVT LTD"})["employer_name"] == "KAVERI SOFTWARE PVT LTD"

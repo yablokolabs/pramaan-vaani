@@ -110,6 +110,26 @@ def blocks_to_markdown(res: dict) -> str:
     return "\n".join(lines)
 
 
+OCR_FIXES = [
+    (re.compile(r"\b[5S$][FE]T\s*[-–]?\s*[0O]\s*1\s*6\b"), "SFT-016"),  # "5FT-016" on a phone photo
+]
+LABEL_PREFIX = re.compile(r"^NAME AND ADDRESS OF THE (EMPLOYER|EMPLOYEE)\s*", re.I)
+
+
+def tidy_markdown(md: str) -> str:
+    for pat, rep in OCR_FIXES:
+        md = pat.sub(rep, md)
+    return md
+
+
+def tidy_values(values: dict) -> dict:
+    """A header and its value can land in one table cell; drop the header text from names."""
+    for f in ("employer_name", "employee_name"):
+        if isinstance(values.get(f), str):
+            values[f] = LABEL_PREFIX.sub("", values[f]).strip() or None
+    return values
+
+
 def read_parse(c, image: Path, page: str, mime: str = "image/png") -> dict:
     with open(image, "rb") as f:
         job = c.doc_ai.parse(file=[(image.name, f, mime)], language="en-IN", output_format="md")
@@ -120,7 +140,8 @@ def read_parse(c, image: Path, page: str, mime: str = "image/png") -> dict:
         # format="md" returns a zip file; the default JSON result carries the text blocks we need
         res = as_dict(c.doc_ai.get_results(job_id=job_id))
         md = res.get("markdown") or res.get("content") or blocks_to_markdown(res)
-    values = md_extract(page, md) if md else {f: None for f in PAGES[page]}
+    md = tidy_markdown(md)
+    values = tidy_values(md_extract(page, md)) if md else {f: None for f in PAGES[page]}
     return {"job_id": job_id, "state": state, "markdown": md, "values": values}
 
 
