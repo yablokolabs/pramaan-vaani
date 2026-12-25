@@ -71,6 +71,9 @@ def evidence(page: str, reading: dict) -> dict:
     """Per field: the value we would use, both reads, Extract's confidence and which rules fail on it."""
     ex, pa = reading["extract"]["fields"], reading["parse"]["values"]
     values = {f: ex[f]["value"] if ex[f]["value"] is not None else pa.get(f) for f in PAGES[page]}
+    for f, v in values.items():  # no amount on these pages can be negative: a minus is a stray mark or a strike-out
+        if PAGES[page][f][0] == "amount" and isinstance(v, (int, float)) and v < 0:
+            values[f] = None
     rules = CHECKS[page](values)
     failed = Counter(f for _n, fs, ok in rules if not ok for f in fs)
     out = {}

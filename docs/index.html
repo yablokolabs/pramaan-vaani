@@ -88,7 +88,7 @@ function showPack(p) {
 function showLang(l) {
   lang = l; const r = data[pack].langs[l] || {};
   [...$("langs").children].forEach(b => b.classList.toggle("on", b.dataset.l === l));
-  $("note").textContent = r.text || r.error || "";
+  $("note").textContent = (r.text || r.error || "") + (r.numbers_kept === false ? "\n\n(Check the amounts against the English note: the translation may have dropped one.)" : "");
   if (r.audio) { $("audio").src = `demo/${pack}/${r.audio}`; } else { $("audio").removeAttribute("src"); }
 }
 fetch("demo/results.json").then(r => r.json()).then(d => {

@@ -25,14 +25,15 @@ for pack in a.only.split(","):
     note = explain(c, items)
     print(pack, index[pack]["stress"], "explained by", note["source"], note.get("why", ""))
     print("  EN:", note["text"])
-    d = Path(a.out, pack); d.mkdir(parents=True, exist_ok=True)
+    d = Path(a.out, pack)
+    shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True, exist_ok=True)
     langs = {}
     for lang in LANGS:
         try:
             tr = translate(c, note["text"], lang)
-            (d / f"{lang}.wav").write_bytes(speak(c, tr["text"], lang))
-            langs[lang] = {"text": tr["text"], "numbers_kept": tr["numbers_kept"], "audio": f"{lang}.wav"}
-            print(f"  {lang}: ok numbers_kept={tr['numbers_kept']}")
+            (d / f"{lang}.mp3").write_bytes(speak(c, tr["text"], lang))
+            langs[lang] = {**tr, "audio": f"{lang}.mp3"}
+            print(f"  {lang}: ok model={tr['model']} numbers_kept={tr['numbers_kept']} missing={tr.get('missing')}")
         except Exception as e:
             langs[lang] = {"error": f"{type(e).__name__}: {e}"[:200]}
             print(f"  {lang}: FAILED {langs[lang]['error']}")
