@@ -20,6 +20,7 @@ Every salaried person in India checks Form 16 against the Annual Information Sta
 ## Build log
 
 - **Day 1 (Dec 25):** Document AI reader with two independent reads per page, synthetic test packs, scoring against ground truth, offline tests.
+  First run on 4 packs (clean, blur, skew, photocopy; 176 fields): the Extract read got **99.4%** of fields right. Its one wrong field had confidence 0.72, against a mean of 0.985 on right ones, so confidence already separates them. The Parse read's label matching was written for another model's Markdown and gets 21.6%; adapting it to Document AI's text is next.
 
 ## What is reused
 
