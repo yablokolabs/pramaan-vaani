@@ -18,9 +18,12 @@ ap.add_argument("--samples", default="data/samples")
 ap.add_argument("--packs", type=int, default=8)
 ap.add_argument("--no-prism", action="store_true")
 ap.add_argument("--out", default="out/checks.json")
+ap.add_argument("--only", default="", help="comma-separated pack names")
 a = ap.parse_args()
 c = client()
 index = json.loads(Path(a.samples, "index.json").read_text())[: a.packs]
+if a.only:
+    index = [i for i in json.loads(Path(a.samples, "index.json").read_text()) if i["pack"] in a.only.split(",")]
 tot = acc = acc_wrong = rev = abst = prism_asked = 0
 found = missed = false_alarm = flagged_check = 0
 results = {}
@@ -54,6 +57,15 @@ for item in index:
     flagged_check += len((want - got) & chk)
     print(item["pack"], item["stress"], f"issues found {sorted(want & got)} missed {sorted(want - got)}",
           f"false {sorted(got - want)} wrong-accepted {pw} {time.time() - t0:.0f}s")
+    for page, d in r["decided"].items():
+        st = [x["status"] for x in d["decisions"].values()]
+        print(f"   {page}: accept {st.count('accept')} review {st.count('review')} abstain {st.count('abstain')}",
+              f"guard={d['guard']}" if d["guard"] else "")
+        for f, x in d["decisions"].items():
+            if x["status"] != "accept":
+                rd = r["readings"][page]
+                print(f"     {f}: {x['status']} ({x.get('why')}) read1={rd['extract']['fields'][f]['value']}",
+                      f"read2={rd['parse']['values'].get(f)} conf={rd['extract']['fields'][f].get('confidence')}")
     results[item["pack"]] = {k: v for k, v in r.items() if k != "readings"}
 pct = lambda x, y: f"{100 * x / y:.1f}%" if y else "n/a"
 print(f"\nfields {tot}: accepted {acc} ({pct(acc, tot)}), review {rev}, abstain {abst}; Prism asked on {prism_asked}")

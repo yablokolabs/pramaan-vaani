@@ -8,6 +8,9 @@ on:
       packs:
         description: "how many sample packs to read"
         default: "4"
+      only:
+        description: "comma-separated pack names (check job)"
+        default: ""
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -36,7 +39,7 @@ jobs:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - name: full check with Prism
         if: inputs.job == 'check'
-        run: python scripts/check_packs.py --packs ${{ inputs.packs }}
+        run: python scripts/check_packs.py --packs ${{ inputs.packs }} --only "${{ inputs.only }}"
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - uses: actions/upload-artifact@v4
