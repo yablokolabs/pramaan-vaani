@@ -23,7 +23,7 @@ class FakeDocAI:
         return Job("pa1")
     def get_status(self, job_id):
         return {"status": "completed"}
-    def get_results(self, job_id, format):
+    def get_results(self, job_id, format=None):
         if job_id == "ex1":
             return {"result": self.result, "annotations": self.annotations}
         return {"documents": [{"pages": [{"blocks": self.blocks}]}]}

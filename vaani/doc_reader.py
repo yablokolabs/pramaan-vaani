@@ -88,7 +88,8 @@ def read_parse(c, image: Path, page: str, mime: str = "image/png") -> dict:
     state = _wait(c, job_id)
     md = ""
     if state.startswith(("completed", "partially")):
-        res = as_dict(c.doc_ai.get_results(job_id=job_id, format="md"))
+        # format="md" returns a zip file; the default JSON result carries the text blocks we need
+        res = as_dict(c.doc_ai.get_results(job_id=job_id))
         md = res.get("markdown") or res.get("content") or blocks_to_markdown(res)
     values = md_extract(page, md) if md else {f: None for f in PAGES[page]}
     return {"job_id": job_id, "state": state, "markdown": md, "values": values}
@@ -97,7 +98,11 @@ def read_parse(c, image: Path, page: str, mime: str = "image/png") -> dict:
 def read_page(c, image: Path, page: str) -> dict:
     """Both reads for one page, plus whether they agree field by field."""
     ex = read_extract(c, image, page)
-    pa = read_parse(c, image, page)
+    try:
+        pa = read_parse(c, image, page)
+    except Exception as e:  # a failed second read must not throw away the first
+        pa = {"job_id": None, "state": f"error: {type(e).__name__}: {e}"[:300], "markdown": "",
+              "values": {f: None for f in PAGES[page]}}
     agree = {f: (ex["fields"][f]["value"] is not None and ex["fields"][f]["value"] == pa["values"].get(f))
              for f in PAGES[page]}
     return {"page": page, "extract": ex, "parse": pa, "agree": agree}
