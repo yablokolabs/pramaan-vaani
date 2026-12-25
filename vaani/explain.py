@@ -87,7 +87,7 @@ SYSTEM = ("You help salaried people in India before they file their income tax r
 def explain(c, items: list) -> dict:
     fixed = " ".join(x["text"] for x in items)
     try:
-        r = c.chat.completions(model="sarvam-105b", reasoning_effort="low", max_tokens=3000, temperature=0.2,
+        r = c.chat.completions(model="sarvam-105b", reasoning_effort="low", max_tokens=8000, temperature=0.2,
                                messages=[{"role": "system", "content": SYSTEM},
                                          {"role": "user", "content": "Findings:\n" + "\n".join("- " + x["text"] for x in items)}])
         ch = as_dict(r)["choices"][0]

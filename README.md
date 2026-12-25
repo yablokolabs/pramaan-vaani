@@ -15,7 +15,7 @@ Every salaried person in India checks Form 16 against the Annual Information Sta
 | 1 Read | Each page is read twice: **Extract** fills a schema with a confidence and a page box per field; **Parse** turns the page into text, and fields are pulled out by label matching | Document AI |
 | 2 Check | Cross-field rules (quarters add up, slab tax, cess, 87A rebate) and Form 16 vs AIS reconciliation: TDS per quarter, PAN, undeclared interest. A page that carries an instruction to an AI, or fails an identity check, has nothing auto-accepted | (rules) |
 | 3 Decide | Each value is accepted, sent for review or abstained, so a wrong value is never accepted silently. Clear cases follow plain rules; borderline ones go to Prism, which answers "can this value be used without a person checking?" with a probability | Prism |
-| 4 Explain | What to fix, in plain words, translated and read aloud | Sarvam 105B, Mayura, Bulbul (planned) |
+| 4 Explain | What to fix, in plain words. 105B writes the note but may not add any number that is not in the findings (if it does, fixed wording is used). Mayura translates it into 10 Indian languages, falling back to Sarvam Translate if an amount goes missing, and Bulbul reads it aloud | Sarvam 105B, Mayura, Sarvam Translate, Bulbul |
 
 ## Build log
 
@@ -28,6 +28,10 @@ Every salaried person in India checks Form 16 against the Annual Information Sta
   - Planted Form 16 vs AIS problems: 6 found, 0 false alarms. The other 3 were shown as "check this" instead of being called findings: two sit on the page with a planted instruction to the AI (by design, nothing there is trusted), one on a blurred AIS whose PAN the two reads disagreed on.
   - Prism was asked about 7 borderline fields and sent all 7 to review, including that blurred PAN (read as ZZVPR2556N by one read, ZZVPR2554N by the other).
   - On the skewed pack, the second read shifted Part B's amounts by one row; the page check caught that the reads disagreed on 84% of fields and sent the page to review, rather than trusting either read.
+
+- **Day 3 (Dec 26):** the findings now become a short note in English and 10 Indian languages (Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia), each read aloud by Bulbul, on a small demo page (`docs/`).
+  - A first run showed Mayura sometimes dropped an amount (Tamil lost one of three) or turned "Q1" into "first half". Quarters are now written as months ("the April to June quarter"), and every translation is checked: if any rupee amount is missing, it is translated again with Sarvam Translate. On the regenerated demo, all 40 translations kept every amount.
+  - The handwritten-fix pack had a struck-out figure read as a negative amount. Amounts on these pages cannot be negative, so such a value is now treated as unreadable and the person is asked to check that quarter.
 
 ## What is reused
 
@@ -46,5 +50,6 @@ python scripts/smoke.py           # checks every Sarvam product used
 python scripts/read_samples.py --packs 4
 python scripts/score_reads.py
 python scripts/check_packs.py --packs 8   # read, decide (with Prism), reconcile, score
+python scripts/make_voice.py              # note, 10 translations, audio, demo page in docs/demo
 python -m pytest -q tests         # offline, no key needed
 ```
