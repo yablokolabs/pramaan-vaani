@@ -34,7 +34,7 @@ jobs:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - name: dump parse output
         if: inputs.job == 'dump'
-        run: python scripts/dump_parse.py
+        run: python scripts/dump_parse.py --pack "${{ inputs.only || 'pack_000' }}"
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - name: full check with Prism

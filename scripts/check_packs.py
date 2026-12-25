@@ -50,7 +50,10 @@ for item in index:
                 rev += 1
             else:
                 abst += 1
-    want = {(i["type"], i.get("quarter")) for i in truth["expected"]["issues"]}
+    # the generator can plant a "TDS mismatch" in a quarter where both sides are 0 (income under the
+    # rebate, no tax deducted); there is nothing to find there, so it is not counted
+    want = {(i["type"], i.get("quarter")) for i in truth["expected"]["issues"]
+            if not (i["type"] == "tds_mismatch" and i.get("form16_tds") == i.get("ais_tds"))}
     got = {(i["type"], i.get("quarter")) for i in r["issues"] if i["status"] == "finding"}
     chk = {(i["type"], i.get("quarter")) for i in r["issues"] if i["status"] == "check"}
     found += len(want & got); missed += len(want - got); false_alarm += len(got - want)
