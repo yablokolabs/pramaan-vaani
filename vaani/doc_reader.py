@@ -8,7 +8,9 @@ make different mistakes, which is what makes their agreement worth something.
 """
 from __future__ import annotations
 
+import html
 import json
+import re
 import time
 from pathlib import Path
 
@@ -72,13 +74,40 @@ def read_extract(c, image: Path, page: str, mime: str = "image/png") -> dict:
     return {"job_id": job_id, "state": state, "fields": fields, "usage": res.get("usage")}
 
 
+AMOUNT_ONLY = re.compile(r"^\s*(?:Rs\.?|₹)?\s*-?[\d,]+(?:\.\d{1,2})?\s*$")
+
+
+def html_tables_to_rows(text: str) -> list:
+    """Document AI's Parse returns tables as HTML; turn each <tr> into a '| a | b |' row, the shape
+    Pramaan's label matching reads."""
+    out = []
+    for chunk in re.split(r"(<table>.*?</table>)", text, flags=re.S):
+        if chunk.startswith("<table>"):
+            for tr in re.findall(r"<tr>(.*?)</tr>", chunk, flags=re.S):
+                cells = [re.sub(r"<br\s*/?>", " ", c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S)]
+                cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in cells]
+                out.append("| " + " | ".join(cells) + " |")
+        else:
+            out += [html.unescape(l) for l in chunk.splitlines()]
+    return out
+
+
 def blocks_to_markdown(res: dict) -> str:
+    """Join Parse blocks in reading order. A block holding only an amount is joined to the block
+    before it, because Parse often puts a label and its amount in separate blocks (the SFT line)."""
     lines = []
     for doc in res.get("documents") or []:
         for pg in doc.get("pages") or []:
             blocks = sorted(pg.get("blocks") or [], key=lambda b: (b.get("reading_order") is None, b.get("reading_order") or 0))
-            lines += [b.get("text") or "" for b in blocks]
-    return "\n".join(l for l in lines if l.strip())
+            for b in blocks:
+                for l in html_tables_to_rows(b.get("text") or ""):
+                    if not l.strip():
+                        continue
+                    if lines and AMOUNT_ONLY.match(l) and not lines[-1].startswith("|"):
+                        lines[-1] = f"{lines[-1]} {l.strip()}"
+                    else:
+                        lines.append(l)
+    return "\n".join(lines)
 
 
 def read_parse(c, image: Path, page: str, mime: str = "image/png") -> dict:

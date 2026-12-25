@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "smoke, read or dump"
+        description: "smoke, read, dump or check"
         default: "smoke"
       packs:
         description: "how many sample packs to read"
@@ -32,6 +32,11 @@ jobs:
       - name: dump parse output
         if: inputs.job == 'dump'
         run: python scripts/dump_parse.py
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - name: full check with Prism
+        if: inputs.job == 'check'
+        run: python scripts/check_packs.py --packs ${{ inputs.packs }}
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - uses: actions/upload-artifact@v4
