@@ -1,17 +1,18 @@
 [
  {
   "role": "agent",
-  "text": "",
-  "audio": "agent/a0.mp3"
+  "text": "Namaste, I'm Pramaan Vaani. I've checked your Form 16 against your AIS. Ask me anything about what I found.",
+  "note": "greeting set in the agent"
  },
  {
   "role": "person",
-  "text": "एस में टैक्स अलग क्यों दिख रहा है और अब मुझे क्या करना चाहिए?",
-  "asked": "docs/demo/ask/q0.mp3"
+  "text": "मेरे फॉर्म 16 और एआईएस में टैक्स अलग क्यों दिख रहा है, और अब मुझे क्या करना चाहिए?",
+  "heard": "एस में टैक्स अलग क्यों दिख रहा है और अब मुझे क्या करना चाहिए?",
+  "audio": "ask/q0.mp3"
  },
  {
   "role": "agent",
-  "text": "दरअसल, अप्रैल से जून quarter के लिए आपके Form 16 में छब्बीस हज़ार नौ सौ चौरानवे रुपये tax deducted दिख रहा है, लेकिन AIS में चौबीस हज़ार दो सौ चौरानवे रुपये हैं। इसमें दो हज़ार सात सौ रुपये का gap है, इसलिए आप अपने employer से TDS return correct करने के लिए कहिए ताकि file दरअसल, अप्रैल से जून quarter के लिए आपके Form 16 में छब्बीस हज़ार नौ सौ चौरानवे रुपये tax deducted दिख रहा है, लेकिन AIS में सिर्फ चौबीस हज़ार दो सौ चौरानवे रुपये हैं। इसमें दो हज़ार सात सौ रुपये का gap है। आप अपने employer से TDS return correct करने के लिए कहिए ताकि filing से पहले पूरा credit आपके AIS में दिख सके।",
+  "text": "दरअसल, अप्रैल से जून quarter के लिए आपके Form 16 में छब्बीस हज़ार नौ सौ चौरानवे रुपये tax deducted दिख रहा है, लेकिन AIS में सिर्फ चौबीस हज़ार दो सौ चौरानवे रुपये हैं। इसमें दो हज़ार सात सौ रुपये का gap है। आप अपने employer से TDS return correct करने के लिए कहिए ताकि filing से पहले पूरा credit आपके AIS में दिख सके।",
   "audio": "agent/a1.mp3"
  }
 ]

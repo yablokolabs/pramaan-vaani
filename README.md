@@ -29,6 +29,7 @@ The diagram follows the [diagram-design](https://github.com/cathrynlavery/diagra
 | 5 Second check | A different model, Qwen on Token Factory, reads the findings and the note and says whether the note tells the person the same thing. The number check can't see meaning, this can. If it disagrees, the fixed wording is used | Token Factory |
 | 6 Ask out loud | The person asks a question in their own language. Saaras turns it into English text, 105B answers from the findings only (same no-new-numbers rule), Mayura translates the answer back and Bulbul reads it | Saaras, Sarvam 105B, Mayura, Bulbul |
 | 7 Write to HR | Most fixes are the employer's. The person says what they want to tell HR, in their own language; Dictate turns the voice note into clean text and 105B writes a short email in English with the exact amounts from the findings | Dictate, Sarvam 105B |
+| 8 Talk it through | A Voice Agents agent (prompt in `agent/AGENT_PROMPT.md`) gets the person's findings as a variable when the call starts and answers only from them. In the demo call, a spoken Hindi question got a Hindi answer with the right amounts: Rs 26,994, Rs 24,294 and the Rs 2,700 gap | Voice Agents |
 
 ## Build log
 
@@ -50,6 +51,7 @@ The diagram follows the [diagram-design](https://github.com/cathrynlavery/diagra
   - **Token Factory** gives every note a second opinion from Qwen. On the 4 demo packs it agreed with 3 and flagged 1: on the handwritten-fix pack, 105B had added "let us know once you have had a look", which is not in the findings. The number check had passed that note, because it added no number. New runs now fall back to the fixed wording when this happens.
   - **Saaras** hears spoken questions. Two sample questions, one in Hindi and one in Telugu, were transcribed correctly into English, answered from the findings, and read back in the same language.
   - **Content Studio** dubbed the whole demo video into Hindi (`scripts/make_dub.py`), so a Hindi speaker can follow the walkthrough.
+  - **Voice Agents**: made the Pramaan Vaani agent, which takes the findings as a call variable. A spoken Hindi question ("why does the tax look different in my Form 16 and AIS?") got a Hindi answer with the right amounts. The demo call is on the page, with its audio (`scripts/talk_to_agent.py`).
   - **Dictate** turns a voice note into the email to HR. A Hindi voice note asking HR to fix the April to June TDS came out as clean Hindi text, and 105B turned it into a short English email with the Rs 26,994, Rs 24,294 and Rs 2,700 from the findings.
 
 ## What is reused
@@ -72,6 +74,7 @@ python scripts/check_packs.py --packs 8   # read, decide (with Prism), reconcile
 python scripts/make_voice.py              # note, 10 translations, audio, demo page in docs/demo
 python scripts/make_extras.py             # Token Factory second check, spoken questions with Saaras
 python scripts/make_letter.py             # voice note to HR with Dictate
+python scripts/talk_to_agent.py           # a call with the Voice Agents agent (needs SARVAM_ORG_ID, SARVAM_WORKSPACE_ID, SARVAM_AGENT_ID, SARVAM_AGENT_KEY)
 python scripts/make_dub.py                # demo video dubbed into Hindi
 bash scripts/make_video.sh                # demo video from docs/video screenshots and the audio (needs ffmpeg)
 python -m pytest -q tests         # offline, no key needed

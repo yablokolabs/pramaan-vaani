@@ -75,12 +75,17 @@
     <h2>The documents that were read (synthetic samples)</h2>
     <div class="pages" id="pages"></div>
   </div>
+  <div class="card" style="margin-top:18px">
+    <h2>Talk it through with the voice agent</h2>
+    <p class="hint">A <b>Sarvam Voice Agents</b> agent gets this person's findings at the start of the call and answers only from them. Below is a real call: the Hindi sample question was spoken into the agent, and this is what it said back.</p>
+    <div id="agent"></div>
+  </div>
   <div class="card how" style="margin-top:18px">
     <h2 style="color:var(--ink)">How it works</h2>
     <a href="brand/architecture.png"><img src="brand/architecture.png" alt="Architecture diagram of Pramaan Vaani" style="width:100%;border-radius:10px;margin:4px 0 12px"></a>
     <p><b>Document AI</b> reads every page twice, two different ways. <b>Tax rules</b> check that the figures add up and compare Form 16 with AIS.
     <b>Sarvam Prism</b> decides whether an unclear value can be used, or needs a person to look, so a wrong value is never used quietly.
-    <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Token Factory</b> runs a second model that checks the note says the same thing as the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud. <b>Saaras</b> lets you ask a question out loud, and <b>Dictate</b> turns a voice note into an email to your employer. The demo video is dubbed into Hindi with Sarvam's dubbing (<b>Content Studio</b>).</p>
+    <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Token Factory</b> runs a second model that checks the note says the same thing as the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud. <b>Saaras</b> lets you ask a question out loud, <b>Dictate</b> turns a voice note into an email to your employer, and a <b>Voice Agents</b> agent talks the findings through on a call. The demo video is dubbed into Hindi with Sarvam's dubbing (<b>Content Studio</b>).</p>
   </div>
   <footer>Only synthetic, fictional tax documents are used. Source: <a href="https://github.com/yablokolabs/pramaan-vaani">github.com/yablokolabs/pramaan-vaani</a></footer>
 </main>
@@ -115,6 +120,12 @@ fetch("demo/ask/ask.json").then(r => r.json()).then(qs => {
     <div>${esc(q.asked)}</div><audio controls src="demo/${q.question_audio}"></audio>
     <div class="small">Saaras heard: ${esc(q.heard.text)}</div>
     <div class="tag">Answer</div><div>${esc(q.answer.text)}</div><audio controls src="demo/${q.answer_audio}"></audio></div>`).join("");
+}).catch(() => {});
+fetch("demo/agent/agent.json").then(r => r.json()).then(t => {
+  const who = {agent: "Pramaan Vaani", person: "Asked out loud"};
+  document.getElementById("agent").innerHTML = t.map(x => `<div class="qa"><div class="small">${who[x.role]}</div><div>${esc(x.text)}</div>` +
+    (x.heard ? `<div class="small">The agent heard: ${esc(x.heard)}</div>` : "") +
+    (x.audio ? `<audio controls preload="none" src="demo/${x.audio}"></audio>` : "") + `</div>`).join("");
 }).catch(() => {});
 fetch("demo/letter/letter.json").then(r => r.json()).then(l => {
   $("letter").innerHTML = `<div class="qa"><div class="tag">Voice note in Hindi</div><audio controls src="demo/${l.voice_note}"></audio>

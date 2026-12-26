@@ -99,7 +99,8 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
         raise RuntimeError("could not reach the agent: " + "; ".join(errors))
 
     def take(role: str, extra: dict | None = None) -> dict:
-        t = {"role": role, "text": " ".join(said).strip(), "audio": bytes(voice), "rate": rate["r"]}
+        # a reply can arrive as a partial transcript and then the full one: keep the longest
+        t = {"role": role, "text": max(said, key=len, default="").strip(), "audio": bytes(voice), "rate": rate["r"]}
         said[:] = []
         voice.clear()
         return t
