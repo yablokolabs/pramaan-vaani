@@ -13,7 +13,7 @@ ap.add_argument("--src", default="docs/demo/pramaan_vaani_demo.mp4")
 ap.add_argument("--target", default="hi-IN")
 a = ap.parse_args()
 c = client()
-job = as_dict(c.dubbing.create(source_language_code="auto", target_language_codes=[a.target], export_options=["video"],
+job = as_dict(c.dubbing.create(source_language_code="en-IN", target_language_codes=[a.target], export_options=["video"],
                                num_speakers=1, job_name="pramaan-vaani-demo-" + a.target))
 d = job["data"]; print("job", d["job_id"], "upload", bool(d.get("upload_url")))
 if d.get("upload_url"):
