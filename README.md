@@ -22,6 +22,7 @@ Every salaried person in India checks Form 16 against the Annual Information Sta
 | 4 Explain | What to fix, in plain words. 105B writes the note but may not add any number that is not in the findings (if it does, fixed wording is used). Mayura translates it into 10 Indian languages, falling back to Sarvam Translate if an amount goes missing, and Bulbul reads it aloud | Sarvam 105B, Mayura, Sarvam Translate, Bulbul |
 | 5 Second check | A different model, Qwen on Token Factory, reads the findings and the note and says whether the note tells the person the same thing. The number check can't see meaning, this can. If it disagrees, the fixed wording is used | Token Factory |
 | 6 Ask out loud | The person asks a question in their own language. Saaras turns it into English text, 105B answers from the findings only (same no-new-numbers rule), Mayura translates the answer back and Bulbul reads it | Saaras, Sarvam 105B, Mayura, Bulbul |
+| 7 Write to HR | Most fixes are the employer's. The person says what they want to tell HR, in their own language; Dictate turns the voice note into clean text and 105B writes a short email in English with the exact amounts from the findings | Dictate, Sarvam 105B |
 
 ## Build log
 
@@ -42,6 +43,7 @@ Every salaried person in India checks Form 16 against the Annual Information Sta
 - **Day 4 (Dec 27):** two more Sarvam products.
   - **Token Factory** gives every note a second opinion from Qwen. On the 4 demo packs it agreed with 3 and flagged 1: on the handwritten-fix pack, 105B had added "let us know once you have had a look", which is not in the findings. The number check had passed that note, because it added no number. New runs now fall back to the fixed wording when this happens.
   - **Saaras** hears spoken questions. Two sample questions, one in Hindi and one in Telugu, were transcribed correctly into English, answered from the findings, and read back in the same language.
+  - **Dictate** turns a voice note into the email to HR. A Hindi voice note asking HR to fix the April to June TDS came out as clean Hindi text, and 105B turned it into a short English email with the Rs 26,994, Rs 24,294 and Rs 2,700 from the findings.
 
 ## What is reused
 
@@ -62,6 +64,8 @@ python scripts/score_reads.py
 python scripts/check_packs.py --packs 8   # read, decide (with Prism), reconcile, score
 python scripts/make_voice.py              # note, 10 translations, audio, demo page in docs/demo
 python scripts/make_extras.py             # Token Factory second check, spoken questions with Saaras
+python scripts/make_letter.py             # voice note to HR with Dictate
+python scripts/make_dub.py                # demo video dubbed into Hindi
 bash scripts/make_video.sh                # demo video from docs/video screenshots and the audio (needs ffmpeg)
 python -m pytest -q tests         # offline, no key needed
 ```

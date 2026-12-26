@@ -33,7 +33,7 @@
   .how b { color:var(--ink); }
   footer { color:var(--muted); font-size:13px; margin-top:24px; }
   a { color:var(--accent); }
-.qa{border-top:1px solid #e5e7eb;padding:10px 0}.qa audio{display:block;margin:6px 0;width:100%}.small{color:#64748b;font-size:.9em;margin:4px 0 8px}.hint{color:#64748b;margin-top:0}
+.qa{border-top:1px solid #e5e7eb;padding:10px 0}.qa audio{display:block;margin:6px 0;width:100%}.small{color:#64748b;font-size:.9em;margin:4px 0 8px}.hint{color:#64748b;margin-top:0}.mail{white-space:pre-wrap;font:inherit;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:10px}
 </style>
 </head>
 <body>
@@ -64,6 +64,11 @@
     <div id="ask"></div>
   </div>
   <div class="card" style="margin-top:18px">
+    <h2>Write to your employer, by voice</h2>
+    <p class="hint">Most fixes are the employer's to make. Say what you want to tell HR in your own language: Dictate turns the voice note into clean text, and Sarvam 105B writes the email with the exact amounts from the check. (The sample voice note was recorded with a Bulbul voice.)</p>
+    <div id="letter"></div>
+  </div>
+  <div class="card" style="margin-top:18px">
     <h2>The documents that were read (synthetic samples)</h2>
     <div class="pages" id="pages"></div>
   </div>
@@ -71,7 +76,7 @@
     <h2 style="color:var(--ink)">How it works</h2>
     <p><b>Document AI</b> reads every page twice, two different ways. <b>Tax rules</b> check that the figures add up and compare Form 16 with AIS.
     <b>Sarvam Prism</b> decides whether an unclear value can be used, or needs a person to look, so a wrong value is never used quietly.
-    <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Token Factory</b> runs a second model that checks the note says the same thing as the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud. <b>Saaras</b> lets you ask a question out loud.</p>
+    <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Token Factory</b> runs a second model that checks the note says the same thing as the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud. <b>Saaras</b> lets you ask a question out loud, and <b>Dictate</b> turns a voice note into an email to your employer.</p>
   </div>
   <footer>Only synthetic, fictional tax documents are used. Source: <a href="https://github.com/yablokolabs/pramaan-vaani">github.com/yablokolabs/pramaan-vaani</a></footer>
 </main>
@@ -106,6 +111,11 @@ fetch("demo/ask/ask.json").then(r => r.json()).then(qs => {
     <div>${esc(q.asked)}</div><audio controls src="demo/${q.question_audio}"></audio>
     <div class="small">Saaras heard: ${esc(q.heard.text)}</div>
     <div class="tag">Answer</div><div>${esc(q.answer.text)}</div><audio controls src="demo/${q.answer_audio}"></audio></div>`).join("");
+}).catch(() => {});
+fetch("demo/letter/letter.json").then(r => r.json()).then(l => {
+  $("letter").innerHTML = `<div class="qa"><div class="tag">Voice note in Hindi</div><audio controls src="demo/${l.voice_note}"></audio>
+    <div class="small">Dictate wrote: ${esc(l.dictate.text)}</div>
+    <div class="tag">Email drafted by Sarvam 105B</div><pre class="mail">${esc(l.letter.text)}</pre></div>`;
 }).catch(() => {});
 fetch("demo/results.json").then(r => r.json()).then(d => {
   data = d;
