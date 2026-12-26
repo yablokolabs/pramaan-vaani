@@ -58,6 +58,9 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
         print(f"[{msg.role}] {msg.content}", flush=True)
         (said if str(msg.role) == "bot" else heard).append(msg.content)
 
+    async def on_event(msg):
+        print(f"[event] {getattr(msg, 'type', '')} {str(msg)[:160]}", flush=True)
+
     async def on_audio(msg):
         import base64
         if msg.audio_base64:
@@ -72,7 +75,8 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
     for k in (InteractionType.CHAT, InteractionType.CALL):
         for version in (None, 1):
             a = AsyncSamvaadAgent(api_key=key, config=config(findings, k, version=version), text_callback=on_text,
-                                  transcript_callback=on_transcript, audio_callback=on_audio)
+                                  transcript_callback=on_transcript, audio_callback=on_audio,
+                                  event_callback=on_event)
             try:
                 await a.start()
                 await a.wait_for_connect(timeout=15.0)
@@ -113,6 +117,7 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
     turns = []
     try:
         await settle()
+        print(f"greeting: {len(voice)} audio bytes, text: {' '.join(said)[:200]}", flush=True)
         turns.append(take("agent"))
         silence = b"\x00\x00" * 16000
         for q in questions:

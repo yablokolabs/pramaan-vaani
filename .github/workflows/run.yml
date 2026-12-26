@@ -93,6 +93,7 @@ jobs:
         if: inputs.job == 'agent'
         timeout-minutes: 8
         run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
           python scripts/talk_to_agent.py
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
