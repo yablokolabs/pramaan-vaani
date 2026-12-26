@@ -9,35 +9,47 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
-      - name: Put the live-check server online
-        id: wr
-        uses: cloudflare/wrangler-action@v3
+      - name: Which secrets are set (names only, never values)
+        run: |
+          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -n "${!n}" ]; then echo "$n: set"; else echo "$n: MISSING"; fi
+          done
+          if [ -n "${{ secrets.SARVAM_API_KEY }}" ]; then echo "SARVAM_API_KEY: set"; else echo "SARVAM_API_KEY: MISSING"; fi
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+      - uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: worker
-          secrets: |
-            SARVAM_API_KEY
+          node-version: "22"
+      - name: Put the live-check server online
+        working-directory: worker
+        run: |
+          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          test -n "$url"
+          echo "URL=$url" >> "$GITHUB_ENV"
+      - name: Give the server the Sarvam key
+        working-directory: worker
+        run: printf '%s' "$SARVAM_API_KEY" | npx --yes wrangler@4 secret put SARVAM_API_KEY
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - name: Tell the demo page where the server is
         run: |
-          url="${{ steps.wr.outputs.deployment-url }}"
-          echo "server: $url"
-          test -n "$url"
-          curl -s "$url/health"; echo
-          printf '{"url": "%s"}\n' "$url" > docs/demo/api.json
+          echo "server: $URL"
+          sleep 5; curl -s "$URL/health"; echo
+          printf '{"url": "%s"}\n' "$URL" > docs/demo/api.json
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add docs/demo/api.json
           git commit -m "Live check: point the demo page at the server" || echo "nothing to commit"
-          git push
+          git pull --rebase -q && git push
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Check a sample pack end to end through the server
         run: |
           pip install -q requests
-          python scripts/live_check_test.py "${{ steps.wr.outputs.deployment-url }}" data/samples/pack_000
+          python scripts/live_check_test.py "$URL" data/samples/pack_000
