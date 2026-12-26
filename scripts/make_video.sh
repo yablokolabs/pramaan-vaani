@@ -35,7 +35,13 @@ card() { # title, subtitle, seconds, output
     -map "[v]" -map 1:a -c:v libx264 -pix_fmt yuv420p -r 10 -c:a aac -b:a 96k -ar 44100 -ac 1 "$4"
   echo "file '$4'" >> list.txt
 }
+still() { # image, seconds, output (no caption: the picture carries its own title)
+  ffmpeg -y -v error -loop 1 -framerate 10 -i "$1" -f lavfi -i anullsrc=r=44100:cl=mono -t "$2" \
+    -vf "scale=1280:720,fade=t=in:st=0:d=0.5" -c:v libx264 -tune stillimage -pix_fmt yuv420p -r 10 -c:a aac -b:a 96k -ar 44100 -ac 1 "$3"
+  echo "file '$3'" >> list.txt
+}
 card "Pramaan Vaani" "Checks your Form 16 against your AIS and tells you what to fix, out loud" 5 seg_00.mp4
+still "$ROOT/docs/brand/architecture.png" 9 seg_00b.mp4
 cap "$D/pack_000/form16_part_a.png" "" 4 "Input: a Form 16 and an AIS (synthetic samples), read by Sarvam Document AI" seg_01.mp4
 cap "$S/shot_1.png" "$D/pack_000/en-IN.mp3" "" "Two problems found. Note written by Sarvam 105B, read aloud by Bulbul" seg_02.mp4
 cap "$S/shot_2.png" "$D/pack_000/hi-IN.mp3" 22 "Hindi: translated by Mayura, every rupee amount kept" seg_03.mp4

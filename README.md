@@ -4,7 +4,7 @@
 
 **Live demo:** https://yablokolabs.github.io/pramaan-vaani/
 
-**Demo video (2 min 44 s):** https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo.mp4 (dubbed into Hindi with Sarvam's dubbing: https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo_hi.mp4)
+**Demo video (2 min 53 s):** https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo.mp4 (dubbed into Hindi with Sarvam's dubbing: https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo_hi.mp4)
 
 Check your Form 16 against your AIS before you file, and hear what to fix in your own language.
 
