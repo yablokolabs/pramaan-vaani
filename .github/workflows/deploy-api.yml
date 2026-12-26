@@ -1,0 +1,43 @@
+name: deploy-api
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-api.yml"]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the live-check server online
+        id: wr
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            SARVAM_API_KEY
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - name: Tell the demo page where the server is
+        run: |
+          url="${{ steps.wr.outputs.deployment-url }}"
+          echo "server: $url"
+          test -n "$url"
+          curl -s "$url/health"; echo
+          printf '{"url": "%s"}\n' "$url" > docs/demo/api.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/demo/api.json
+          git commit -m "Live check: point the demo page at the server" || echo "nothing to commit"
+          git push
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check a sample pack end to end through the server
+        run: |
+          pip install -q requests
+          python scripts/live_check_test.py "${{ steps.wr.outputs.deployment-url }}" data/samples/pack_000

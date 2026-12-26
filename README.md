@@ -2,7 +2,7 @@
 
 # Pramaan Vaani
 
-**Live demo:** https://yablokolabs.github.io/pramaan-vaani/
+**Live demo:** https://yablokolabs.github.io/pramaan-vaani/ (upload your own Form 16 and AIS for a live check, or press "Use a sample pack")
 
 **Demo video (2 min 53 s):** https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo.mp4 (dubbed into Hindi with Sarvam's dubbing: https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo_hi.mp4)
 
@@ -31,6 +31,10 @@ The diagram follows the [diagram-design](https://github.com/cathrynlavery/diagra
 | 7 Write to HR | Most fixes are the employer's. The person says what they want to tell HR, in their own language; Dictate turns the voice note into clean text and 105B writes a short email in English with the exact amounts from the findings | Dictate, Sarvam 105B |
 | 8 Talk it through | A Voice Agents agent (prompt in `agent/AGENT_PROMPT.md`) gets the person's findings as a variable when the call starts and answers only from them. In the demo call, a spoken Hindi question got a Hindi answer with the right amounts: Rs 26,994, Rs 24,294 and the Rs 2,700 gap | Voice Agents |
 
+### Live check on the demo page
+
+The demo page runs the real check on documents you upload. The browser sends each page to Document AI and the borderline fields to Prism through a small Cloudflare Worker (`worker/`) that holds the Sarvam key, takes PNG, JPG or PDF under 5 MB, caps checks per day and stores nothing. The rules, decisions and reconciliation then run in the browser with Pyodide, from the same Python files as the pipeline (`vaani/web.py` wraps them), so the live check and `scripts/check_packs.py` give the same answer. `scripts/live_check_test.py` sends a sample pack through the deployed Worker as an end-to-end test.
+
 ## Build log
 
 - **Day 1 (Dec 25):** Document AI reader with two independent reads per page, synthetic test packs, scoring against ground truth, offline tests.
@@ -53,6 +57,7 @@ The diagram follows the [diagram-design](https://github.com/cathrynlavery/diagra
   - **Content Studio** dubbed the whole demo video into Hindi (`scripts/make_dub.py`), so a Hindi speaker can follow the walkthrough.
   - **Voice Agents**: made the Pramaan Vaani agent, which takes the findings as a call variable. A spoken Hindi question ("why does the tax look different in my Form 16 and AIS?") got a Hindi answer with the right amounts. The demo call is on the page, with its audio (`scripts/talk_to_agent.py`).
   - **Dictate** turns a voice note into the email to HR. A Hindi voice note asking HR to fix the April to June TDS came out as clean Hindi text, and 105B turned it into a short English email with the Rs 26,994, Rs 24,294 and Rs 2,700 from the findings.
+  - **Live check**: the demo page now checks documents you upload, through a small Worker that holds the key, with the same Python checks running in the browser.
 
 ## What is reused
 
@@ -78,4 +83,6 @@ python scripts/talk_to_agent.py           # a call with the Voice Agents agent (
 python scripts/make_dub.py                # demo video dubbed into Hindi
 bash scripts/make_video.sh                # demo video from docs/video screenshots and the audio (needs ffmpeg)
 python -m pytest -q tests         # offline, no key needed
+# live check server: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repo secrets; the deploy-api workflow puts worker/ online
+# and writes its address to docs/demo/api.json
 ```

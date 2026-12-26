@@ -37,6 +37,7 @@
   footer { color:var(--muted); font-size:13px; margin-top:24px; }
   a { color:var(--accent); }
 .qa{border-top:1px solid #e5e7eb;padding:10px 0}.qa audio{display:block;margin:6px 0;width:100%}.small{color:#64748b;font-size:.9em;margin:4px 0 8px}.hint{color:#64748b;margin-top:0}.mail{white-space:pre-wrap;font:inherit;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:10px}
+.lc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}@media (max-width:820px){.lc-grid{grid-template-columns:1fr}}.lc-grid label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.lc-grid input{font-weight:400;font-size:13px}.lc-actions{display:flex;gap:8px;margin:6px 0}.lc-actions button{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 14px;border-radius:18px;cursor:pointer;font:inherit}.lc-actions button.ghost{background:#fff;color:var(--accent)}.lc-actions button:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -45,6 +46,19 @@
   <p>Checks your Form 16 against your AIS before you file, and tells you what to fix in your own language, out loud. Built on Sarvam AI. <a href="demo/pramaan_vaani_demo.mp4">Watch the 2-minute demo video</a>, or <a href="demo/pramaan_vaani_demo_hi.mp4">watch it dubbed into Hindi</a> by Sarvam.</p>
 </header>
 <main>
+  <div class="card" id="live" style="margin-bottom:18px">
+    <h2>Check your own Form 16, live</h2>
+    <p class="hint">Upload the three pages as PNG, JPG or PDF (under 5 MB each). Sarvam <b>Document AI</b> reads each page twice, the tax rules run right here in your browser, and Sarvam <b>Prism</b> rules on anything unclear. Your files go to Sarvam only to be read; we store nothing.</p>
+    <div class="lc-grid">
+      <label>Form 16, Part A<input type="file" id="lc-form16_part_a" accept="image/png,image/jpeg,application/pdf"></label>
+      <label>Form 16, Part B<input type="file" id="lc-form16_part_b" accept="image/png,image/jpeg,application/pdf"></label>
+      <label>AIS<input type="file" id="lc-ais" accept="image/png,image/jpeg,application/pdf"></label>
+    </div>
+    <div class="lc-actions"><button id="lc-go">Check my documents</button><button id="lc-sample" class="ghost">Use a sample pack</button></div>
+    <div class="small" id="lc-status">Loading…</div>
+    <div id="lc-result"></div>
+  </div>
+  <h2 style="font-size:17px;margin:6px 0 10px">Or explore the sample results</h2>
   <div class="packs" id="packs"></div>
   <div class="grid">
     <div class="card">
@@ -87,8 +101,9 @@
     <b>Sarvam Prism</b> decides whether an unclear value can be used, or needs a person to look, so a wrong value is never used quietly.
     <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Token Factory</b> runs a second model that checks the note says the same thing as the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud. <b>Saaras</b> lets you ask a question out loud, <b>Dictate</b> turns a voice note into an email to your employer, and a <b>Voice Agents</b> agent talks the findings through on a call. The demo video is dubbed into Hindi with Sarvam's dubbing (<b>Content Studio</b>).</p>
   </div>
-  <footer>Only synthetic, fictional tax documents are used. Source: <a href="https://github.com/yablokolabs/pramaan-vaani">github.com/yablokolabs/pramaan-vaani</a></footer>
+  <footer>The sample results use only synthetic, fictional tax documents. Source: <a href="https://github.com/yablokolabs/pramaan-vaani">github.com/yablokolabs/pramaan-vaani</a></footer>
 </main>
+<script src="check.js"></script>
 <script>
 const LANGS = {"en-IN":"English","hi-IN":"हिन्दी","bn-IN":"বাংলা","te-IN":"తెలుగు","kn-IN":"ಕನ್ನಡ","ml-IN":"മലയാളം","mr-IN":"मराठी","gu-IN":"ગુજરાતી","pa-IN":"ਪੰਜਾਬੀ","od-IN":"ଓଡ଼ିଆ","ta-IN":"தமிழ்"};
 const LABEL = {fix:"Fix before you file", check:"Please check", ok:"All good", warn:"Warning"};

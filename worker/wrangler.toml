@@ -1,0 +1,12 @@
+name = "pramaan-vaani-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "337bf9a105534a9ebf2ead70371c9728"
+
+[vars]
+ALLOWED_ORIGIN = "https://yablokolabs.github.io"
+DAILY_CHECKS = "25"
