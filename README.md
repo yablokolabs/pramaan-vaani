@@ -2,6 +2,8 @@
 
 **Live demo:** https://yablokolabs.github.io/pramaan-vaani/
 
+**Demo video (2 min 44 s):** https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo.mp4
+
 Check your Form 16 against your AIS before you file, and hear what to fix in your own language.
 
 Built on Sarvam AI for the **Sarvam Year-End Hackathon** (Dec 25 to 30, 2026), track **Save More Money**.
@@ -53,5 +55,6 @@ python scripts/read_samples.py --packs 4
 python scripts/score_reads.py
 python scripts/check_packs.py --packs 8   # read, decide (with Prism), reconcile, score
 python scripts/make_voice.py              # note, 10 translations, audio, demo page in docs/demo
+bash scripts/make_video.sh                # demo video from docs/video screenshots and the audio (needs ffmpeg)
 python -m pytest -q tests         # offline, no key needed
 ```
