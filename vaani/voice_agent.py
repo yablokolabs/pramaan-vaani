@@ -21,8 +21,10 @@ def configured() -> bool:
     return all(os.environ.get(k, "").strip() for k in ("SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_AGENT_ID"))
 
 
-def config(findings: list, kind: InteractionType = InteractionType.CHAT, sample_rate: int = 16000) -> InteractionConfig:
-    return InteractionConfig(
+def config(findings: list, kind: InteractionType = InteractionType.CHAT, sample_rate: int = 16000,
+           version: int | None = None) -> InteractionConfig:
+    extra = {"version": version} if version else {}
+    return InteractionConfig(**extra,
         user_identifier_type=UserIdentifierType.CUSTOM, user_identifier="pramaan-vaani-demo",
         org_id=os.environ["SARVAM_ORG_ID"].strip(), workspace_id=os.environ["SARVAM_WORKSPACE_ID"].strip(),
         app_id=os.environ["SARVAM_AGENT_ID"].strip(), interaction_type=kind, sample_rate=sample_rate,
@@ -38,11 +40,31 @@ async def chat(findings: list, questions: list, wait: float = 20.0) -> list:
         if text:
             said.append(str(text))
 
-    agent = AsyncSamvaadAgent(api_key=SecretStr(os.environ.get("SARVAM_AGENT_KEY", "").strip() or api_key()), config=config(findings), text_callback=on_text)
+    key = SecretStr(os.environ.get("SARVAM_AGENT_KEY", "").strip() or api_key())
+    agent, errors = None, []
+    # Try a text chat first, then a call session (an agent made as a phone agent may only allow calls),
+    # each with the latest committed version and then with version 1 pinned.
+    for kind in (InteractionType.CHAT, InteractionType.CALL):
+        for version in (None, 1):
+            a = AsyncSamvaadAgent(api_key=key, config=config(findings, kind, version=version), text_callback=on_text)
+            try:
+                await a.start()
+                await a.wait_for_connect(timeout=15.0)
+                agent = a
+                print(f"connected: {kind.value}, version {version or 'latest'}")
+                break
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"{kind.value}/v{version or 'latest'}: {e}")
+                try:
+                    await a.stop()
+                except Exception:  # noqa: BLE001
+                    pass
+        if agent:
+            break
+    if agent is None:
+        raise RuntimeError("could not reach the agent: " + "; ".join(errors))
     turns = []
     try:
-        await agent.start()
-        await agent.wait_for_connect(timeout=15.0)
         await asyncio.sleep(3)  # let the greeting arrive
         greeting, said[:] = " ".join(said), []
         turns.append({"role": "agent", "text": greeting})
