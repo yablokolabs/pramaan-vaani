@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Pramaan Vaani</title>
+  <rect width="256" height="256" rx="56" fill="#2b5cab"/>
+  <!-- document -->
+  <path d="M58 46h86l34 34v130a10 10 0 0 1-10 10H58a10 10 0 0 1-10-10V56a10 10 0 0 1 10-10z" fill="#ffffff"/>
+  <path d="M144 46v26a8 8 0 0 0 8 8h26z" fill="#c9d6ee"/>
+  <rect x="68" y="92" width="62" height="9" rx="4.5" fill="#c9d6ee"/>
+  <rect x="68" y="112" width="84" height="9" rx="4.5" fill="#c9d6ee"/>
+  <!-- check -->
+  <path d="M76 158l22 22 44-48" fill="none" stroke="#2f855a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- voice waves -->
+  <path d="M190 112a34 34 0 0 1 0 48" fill="none" stroke="#f6a623" stroke-width="11" stroke-linecap="round"/>
+  <path d="M206 94a60 60 0 0 1 0 84" fill="none" stroke="#f6a623" stroke-width="11" stroke-linecap="round" opacity="0.75"/>
+</svg>

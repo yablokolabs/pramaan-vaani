@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pramaan Vaani: check your Form 16 against your AIS</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:image" content="https://yablokolabs.github.io/pramaan-vaani/brand/logo.png">
 <style>
   :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#f7f8fa; --fix:#c0392b; --check:#b7791f; --ok:#2f855a; --accent:#2b5cab; }
   * { box-sizing:border-box; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
   header { background:#fff; border-bottom:1px solid var(--line); padding:20px 24px; }
-  header h1 { margin:0; font-size:24px; }
+  header h1 { margin:0; font-size:24px; display:flex; align-items:center; gap:10px; }
+  header h1 img { width:40px; height:40px; }
   header p { margin:4px 0 0; color:var(--muted); }
   main { max-width:1080px; margin:0 auto; padding:20px 24px 60px; }
   .packs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
@@ -38,7 +41,7 @@
 </head>
 <body>
 <header>
-  <h1>Pramaan Vaani</h1>
+  <h1><img src="brand/logo.svg" alt="">Pramaan Vaani</h1>
   <p>Checks your Form 16 against your AIS before you file, and tells you what to fix in your own language, out loud. Built on Sarvam AI. <a href="demo/pramaan_vaani_demo.mp4">Watch the 2-minute demo video</a>, or <a href="demo/pramaan_vaani_demo_hi.mp4">watch it dubbed into Hindi</a> by Sarvam.</p>
 </header>
 <main>
@@ -74,6 +77,7 @@
   </div>
   <div class="card how" style="margin-top:18px">
     <h2 style="color:var(--ink)">How it works</h2>
+    <a href="brand/architecture.png"><img src="brand/architecture.png" alt="Architecture diagram of Pramaan Vaani" style="width:100%;border-radius:10px;margin:4px 0 12px"></a>
     <p><b>Document AI</b> reads every page twice, two different ways. <b>Tax rules</b> check that the figures add up and compare Form 16 with AIS.
     <b>Sarvam Prism</b> decides whether an unclear value can be used, or needs a person to look, so a wrong value is never used quietly.
     <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Token Factory</b> runs a second model that checks the note says the same thing as the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud. <b>Saaras</b> lets you ask a question out loud, and <b>Dictate</b> turns a voice note into an email to your employer. The demo video is dubbed into Hindi with Sarvam's dubbing (<b>Content Studio</b>).</p>

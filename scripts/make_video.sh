@@ -29,9 +29,10 @@ cap() { # image, audio ("" = silent), seconds ("" = whole clip), caption, output
 }
 card() { # title, subtitle, seconds, output
   printf '%s' "$1" > "$4.t1"; printf '%s' "$2" > "$4.t2"
-  ffmpeg -y -v error -f lavfi -i color=c=0x1f3a5f:s=1280x720:r=10 -f lavfi -i anullsrc=r=44100:cl=mono -t "$3" \
-    -vf "drawtext=fontfile=$FB:textfile=$4.t1:fontcolor=white:fontsize=56:x=(w-tw)/2:y=h/2-70,drawtext=fontfile=$F:textfile=$4.t2:fontcolor=white@0.9:fontsize=28:x=(w-tw)/2:y=h/2+20" \
-    -c:v libx264 -pix_fmt yuv420p -r 10 -c:a aac -b:a 96k -ar 44100 -ac 1 "$4"
+  ffmpeg -y -v error -f lavfi -i color=c=0x1f3a5f:s=1280x720:r=10 -f lavfi -i anullsrc=r=44100:cl=mono \
+    -loop 1 -framerate 10 -i "$ROOT/docs/brand/logo.png" -t "$3" -filter_complex \
+    "[2:v]scale=170:170[l];[0:v][l]overlay=x=(W-w)/2:y=H/2-250:shortest=1,drawtext=fontfile=$FB:textfile=$4.t1:fontcolor=white:fontsize=56:x=(w-tw)/2:y=h/2-40,drawtext=fontfile=$F:textfile=$4.t2:fontcolor=white@0.9:fontsize=28:x=(w-tw)/2:y=h/2+50[v]" \
+    -map "[v]" -map 1:a -c:v libx264 -pix_fmt yuv420p -r 10 -c:a aac -b:a 96k -ar 44100 -ac 1 "$4"
   echo "file '$4'" >> list.txt
 }
 card "Pramaan Vaani" "Checks your Form 16 against your AIS and tells you what to fix, out loud" 5 seg_00.mp4

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/wordmark.png" alt="Pramaan Vaani: check your Form 16, hear what to fix" width="560"></p>
+
 # Pramaan Vaani
 
 **Live demo:** https://yablokolabs.github.io/pramaan-vaani/
@@ -13,6 +15,10 @@ Built on Sarvam AI for the **Sarvam Year-End Hackathon** (Dec 25 to 30, 2026), t
 Every salaried person in India checks Form 16 against the Annual Information Statement before filing. TDS that the employer never deposited means a tax demand later. Bank interest left out of the return means a notice. A reader that gets one digit wrong and stays quiet is worse than no reader.
 
 ## How it works
+
+![Architecture: Form 16 and AIS pages go through Sarvam Document AI, fixed rule checks with Sarvam Prism, Sarvam 105B with a Token Factory second opinion, Mayura and Bulbul, to the demo page, where Saaras, Dictate and Voice Agents let people ask back](docs/brand/architecture.png)
+
+The diagram follows the [diagram-design](https://github.com/cathrynlavery/diagram-design) architecture rules, in Yabloko Labs colours. Rebuild it with `python scripts/make_architecture.py <commit>`.
 
 | Step | What happens | Sarvam product |
 |---|---|---|

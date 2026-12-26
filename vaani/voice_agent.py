@@ -2,7 +2,8 @@
 
 The agent is made once in the Sarvam Voice Agents dashboard with the prompt in agent/AGENT_PROMPT.md. This
 module starts a conversation with it and hands it the person's findings as the agent variable `findings`, so
-every answer is grounded in this person's check. Needs SARVAM_ORG_ID, SARVAM_WORKSPACE_ID and SARVAM_AGENT_ID.
+every answer is grounded in this person's check. Needs SARVAM_ORG_ID, SARVAM_WORKSPACE_ID and SARVAM_AGENT_ID, and SARVAM_AGENT_KEY
+when the agent lives in a different Sarvam account from SARVAM_API_KEY.
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ async def chat(findings: list, questions: list, wait: float = 20.0) -> list:
         if text:
             said.append(str(text))
 
-    agent = AsyncSamvaadAgent(api_key=SecretStr(api_key()), config=config(findings), text_callback=on_text)
+    agent = AsyncSamvaadAgent(api_key=SecretStr(os.environ.get("SARVAM_AGENT_KEY", "").strip() or api_key()), config=config(findings), text_callback=on_text)
     turns = []
     try:
         await agent.start()

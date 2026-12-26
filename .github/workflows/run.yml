@@ -103,6 +103,7 @@ jobs:
           SARVAM_ORG_ID: ${{ secrets.SARVAM_ORG_ID }}
           SARVAM_WORKSPACE_ID: ${{ secrets.SARVAM_WORKSPACE_ID }}
           SARVAM_AGENT_ID: ${{ secrets.SARVAM_AGENT_ID }}
+          SARVAM_AGENT_KEY: ${{ secrets.SARVAM_AGENT_KEY }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
