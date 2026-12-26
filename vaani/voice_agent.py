@@ -55,6 +55,7 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
             said.append(str(text))
 
     async def on_transcript(msg):
+        print(f"[{msg.role}] {msg.content}", flush=True)
         (said if str(msg.role) == "bot" else heard).append(msg.content)
 
     async def on_audio(msg):
@@ -95,16 +96,19 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
         voice.clear()
         return t
 
-    async def settle():
-        # wait for the agent to start answering, then for its answer to finish
-        for _ in range(int(wait * 2)):
+    import time
+    seen = {"t": time.monotonic()}
+
+    async def settle(limit: float = 45.0):
+        # wait for the agent to start answering, then until nothing new has arrived for 3 s (at most `limit` s)
+        begin, n0 = time.monotonic(), (len(said), len(voice))
+        while time.monotonic() - begin < limit:
             await asyncio.sleep(0.5)
-            if said or voice:
+            n = (len(said), len(voice))
+            if n != n0:
+                seen["t"], n0 = time.monotonic(), n
+            elif n != (0, 0) and time.monotonic() - seen["t"] > 3:
                 break
-        last = -1
-        while len(voice) != last:
-            last = len(voice)
-            await asyncio.sleep(2.5)
 
     turns = []
     try:

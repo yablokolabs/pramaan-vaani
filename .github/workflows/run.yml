@@ -91,6 +91,7 @@ jobs:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - name: chat with the Pramaan Vaani voice agent (Voice Agents)
         if: inputs.job == 'agent'
+        timeout-minutes: 8
         run: |
           python scripts/talk_to_agent.py
           git config user.name "github-actions[bot]"
