@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from vaani.sarvam import client
 from vaani.pipeline import check_pack
 from vaani.explain import LANGS, explain, facts, speak, translate
+from vaani.review import review
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--samples", default="data/samples")
@@ -23,6 +24,11 @@ for pack in a.only.split(","):
     res = check_pack(c, Path(a.samples, pack))
     items = facts(res)
     note = explain(c, items)
+    if note["source"] == "sarvam-105b":  # second opinion from an open model on Token Factory
+        note["review"] = review(items, note["text"])
+        if note["review"]["agrees"] is False:
+            note = {"text": " ".join(x["text"] for x in items), "source": "fixed",
+                    "why": "Token Factory review: " + note["review"]["problem"], "review": note["review"]}
     print(pack, index[pack]["stress"], "explained by", note["source"], note.get("why", ""))
     print("  EN:", note["text"])
     d = Path(a.out, pack)

@@ -1,3 +1,4 @@
 sarvamai>=0.1.52
 pillow
 numpy
+openai>=1.40
