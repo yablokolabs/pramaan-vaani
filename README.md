@@ -20,6 +20,8 @@ Every salaried person in India checks Form 16 against the Annual Information Sta
 | 2 Check | Cross-field rules (quarters add up, slab tax, cess, 87A rebate) and Form 16 vs AIS reconciliation: TDS per quarter, PAN, undeclared interest. A page that carries an instruction to an AI, or fails an identity check, has nothing auto-accepted | (rules) |
 | 3 Decide | Each value is accepted, sent for review or abstained, so a wrong value is never accepted silently. Clear cases follow plain rules; borderline ones go to Prism, which answers "can this value be used without a person checking?" with a probability | Prism |
 | 4 Explain | What to fix, in plain words. 105B writes the note but may not add any number that is not in the findings (if it does, fixed wording is used). Mayura translates it into 10 Indian languages, falling back to Sarvam Translate if an amount goes missing, and Bulbul reads it aloud | Sarvam 105B, Mayura, Sarvam Translate, Bulbul |
+| 5 Second check | A different model, Qwen on Token Factory, reads the findings and the note and says whether the note tells the person the same thing. The number check can't see meaning, this can. If it disagrees, the fixed wording is used | Token Factory |
+| 6 Ask out loud | The person asks a question in their own language. Saaras turns it into English text, 105B answers from the findings only (same no-new-numbers rule), Mayura translates the answer back and Bulbul reads it | Saaras, Sarvam 105B, Mayura, Bulbul |
 
 ## Build log
 
@@ -36,6 +38,10 @@ Every salaried person in India checks Form 16 against the Annual Information Sta
 - **Day 3 (Dec 26):** the findings now become a short note in English and 10 Indian languages (Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia), each read aloud by Bulbul, on a small demo page (`docs/`).
   - A first run showed Mayura sometimes dropped an amount (Tamil lost one of three) or turned "Q1" into "first half". Quarters are now written as months ("the April to June quarter"), and every translation is checked: if any rupee amount is missing, it is translated again with Sarvam Translate. On the regenerated demo, all 40 translations kept every amount.
   - The handwritten-fix pack had a struck-out figure read as a negative amount. Amounts on these pages cannot be negative, so such a value is now treated as unreadable and the person is asked to check that quarter.
+
+- **Day 4 (Dec 27):** two more Sarvam products.
+  - **Token Factory** gives every note a second opinion from Qwen. On the 4 demo packs it agreed with 3 and flagged 1: on the handwritten-fix pack, 105B had added "let us know once you have had a look", which is not in the findings. The number check had passed that note, because it added no number. New runs now fall back to the fixed wording when this happens.
+  - **Saaras** hears spoken questions. Two sample questions, one in Hindi and one in Telugu, were transcribed correctly into English, answered from the findings, and read back in the same language.
 
 ## What is reused
 
@@ -55,6 +61,7 @@ python scripts/read_samples.py --packs 4
 python scripts/score_reads.py
 python scripts/check_packs.py --packs 8   # read, decide (with Prism), reconcile, score
 python scripts/make_voice.py              # note, 10 translations, audio, demo page in docs/demo
+python scripts/make_extras.py             # Token Factory second check, spoken questions with Saaras
 bash scripts/make_video.sh                # demo video from docs/video screenshots and the audio (needs ffmpeg)
 python -m pytest -q tests         # offline, no key needed
 ```

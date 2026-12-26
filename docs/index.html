@@ -33,6 +33,7 @@
   .how b { color:var(--ink); }
   footer { color:var(--muted); font-size:13px; margin-top:24px; }
   a { color:var(--accent); }
+.qa{border-top:1px solid #e5e7eb;padding:10px 0}.qa audio{display:block;margin:6px 0;width:100%}.small{color:#64748b;font-size:.9em;margin:4px 0 8px}.hint{color:#64748b;margin-top:0}
 </style>
 </head>
 <body>
@@ -54,7 +55,13 @@
       <div class="note" id="note"></div>
       <audio id="audio" controls></audio>
       <div class="stats" id="src"></div>
+      <div class="stats" id="review"></div>
     </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h2>Ask a question out loud</h2>
+    <p class="hint">Saaras hears the question in your language, Sarvam 105B answers from the findings only, and Bulbul reads the answer back. (The sample questions below were recorded with a Bulbul voice; in real use you speak your own.)</p>
+    <div id="ask"></div>
   </div>
   <div class="card" style="margin-top:18px">
     <h2>The documents that were read (synthetic samples)</h2>
@@ -64,7 +71,7 @@
     <h2 style="color:var(--ink)">How it works</h2>
     <p><b>Document AI</b> reads every page twice, two different ways. <b>Tax rules</b> check that the figures add up and compare Form 16 with AIS.
     <b>Sarvam Prism</b> decides whether an unclear value can be used, or needs a person to look, so a wrong value is never used quietly.
-    <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud.</p>
+    <b>Sarvam 105B</b> writes the note, and is not allowed to add any number that is not in the findings. <b>Token Factory</b> runs a second model that checks the note says the same thing as the findings. <b>Mayura</b> translates it into 10 Indian languages and <b>Bulbul</b> reads it aloud. <b>Saaras</b> lets you ask a question out loud.</p>
   </div>
   <footer>Only synthetic, fictional tax documents are used. Source: <a href="https://github.com/yablokolabs/pramaan-vaani">github.com/yablokolabs/pramaan-vaani</a></footer>
 </main>
@@ -83,6 +90,9 @@ function showPack(p) {
   $("stats").innerHTML = `<span>Values used: ${c.accept||0}</span><span>Sent for a person to check: ${c.review||0}</span><span>Not readable: ${c.abstain||0}</span>`;
   $("pages").innerHTML = Object.values(r.pages).map(src => `<a href="${src}" target="_blank"><img src="${src}" alt="document page"></a>`).join("");
   $("src").textContent = r.note.source === "sarvam-105b" ? "Written by Sarvam 105B, translated by Mayura, read by Bulbul" : "Fixed wording: 105B's draft was not used (" + (r.note.why || "") + ")";
+  const rv = r.review;
+  $("review").textContent = !rv ? "" : rv.agrees === true ? "Second check by Qwen on Token Factory: the note matches the findings."
+    : rv.agrees === false ? "Second check by Qwen on Token Factory flagged this note: " + rv.problem + " New runs use the fixed wording when this happens." : "";
   showLang(lang);
 }
 function showLang(l) {
@@ -91,6 +101,12 @@ function showLang(l) {
   $("note").textContent = (r.text || r.error || "") + (r.numbers_kept === false ? "\n\n(Check the amounts against the English note: the translation may have dropped one.)" : "");
   if (r.audio) { $("audio").src = `demo/${pack}/${r.audio}`; } else { $("audio").removeAttribute("src"); }
 }
+fetch("demo/ask/ask.json").then(r => r.json()).then(qs => {
+  $("ask").innerHTML = qs.map(q => `<div class="qa"><div class="tag">Asked in ${esc(LANGS[q.lang]||q.lang)}</div>
+    <div>${esc(q.asked)}</div><audio controls src="demo/${q.question_audio}"></audio>
+    <div class="small">Saaras heard: ${esc(q.heard.text)}</div>
+    <div class="tag">Answer</div><div>${esc(q.answer.text)}</div><audio controls src="demo/${q.answer_audio}"></audio></div>`).join("");
+}).catch(() => {});
 fetch("demo/results.json").then(r => r.json()).then(d => {
   data = d;
   $("packs").innerHTML = Object.keys(d).map(p => `<button data-p="${p}">${STRESS[d[p].stress]||d[p].stress}</button>`).join("");
