@@ -19,7 +19,10 @@ d = job["data"]; print("job", d["job_id"], "upload", bool(d.get("upload_url")))
 if d.get("upload_url"):
     r = c.dubbing.upload(d["upload_url"], a.src, content_type="video/mp4"); print("upload", r.status_code)
 if not d.get("processing_started"):
-    print("start", as_dict(c.dubbing.start(d["job_id"]))["status"])
+    try:
+        print("start", as_dict(c.dubbing.start(d["job_id"]))["status"])
+    except Exception as e:  # the SDK can fail to parse a successful start reply; the status poll below tells us
+        print("start reply not parsed:", type(e).__name__)
 url = None
 for i in range(240):  # up to 2 hours
     s = as_dict(c.dubbing.get_live_status(d["job_id"]))["data"]

@@ -11,8 +11,8 @@ import re
 from .explain import _numbers
 from .sarvam import as_dict
 
-LETTER = ("Write a short, polite email from a salaried employee in India to their employer's HR or payroll team. "
-          "Use the findings for the facts and the employee's own words for the tone and anything they ask for. "
+LETTER = ("Write a short, polite email in English from a salaried employee in India to their employer's HR or payroll team. "
+          "Use the findings for the facts and the employee's own words (they may be in any Indian language) for the tone and anything they ask for. "
           "At most 120 words, plain text, start with 'Subject:' on the first line, then the body, then 'Thanks,' and leave "
           "the name as [Your name]. Keep every amount exactly as written. Do not add any number, date, section or rule "
           "that is not in the findings or in the employee's words.")
