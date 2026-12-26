@@ -1,0 +1,59 @@
+"""Talk to Pramaan Vaani: a Sarvam Voice Agent that answers questions about your findings, by voice or text.
+
+The agent is made once in the Sarvam Voice Agents dashboard with the prompt in agent/AGENT_PROMPT.md. This
+module starts a conversation with it and hands it the person's findings as the agent variable `findings`, so
+every answer is grounded in this person's check. Needs SARVAM_ORG_ID, SARVAM_WORKSPACE_ID and SARVAM_AGENT_ID.
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+
+from pydantic import SecretStr
+from sarvam_conv_ai_sdk import AsyncSamvaadAgent, InteractionConfig, InteractionType
+from sarvam_conv_ai_sdk.messages.types import UserIdentifierType
+
+from .sarvam import api_key
+
+
+def configured() -> bool:
+    return all(os.environ.get(k, "").strip() for k in ("SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_AGENT_ID"))
+
+
+def config(findings: list, kind: InteractionType = InteractionType.CHAT, sample_rate: int = 16000) -> InteractionConfig:
+    return InteractionConfig(
+        user_identifier_type=UserIdentifierType.CUSTOM, user_identifier="pramaan-vaani-demo",
+        org_id=os.environ["SARVAM_ORG_ID"].strip(), workspace_id=os.environ["SARVAM_WORKSPACE_ID"].strip(),
+        app_id=os.environ["SARVAM_AGENT_ID"].strip(), interaction_type=kind, sample_rate=sample_rate,
+        agent_variables={"findings": " ".join(x["text"] for x in findings)})
+
+
+async def chat(findings: list, questions: list, wait: float = 20.0) -> list:
+    """Ask the agent each question in turn (text) and collect what it says back."""
+    said: list = []
+
+    async def on_text(msg):
+        text = getattr(msg, "text", None) or getattr(msg, "content", None)
+        if text:
+            said.append(str(text))
+
+    agent = AsyncSamvaadAgent(api_key=SecretStr(api_key()), config=config(findings), text_callback=on_text)
+    turns = []
+    try:
+        await agent.start()
+        await agent.wait_for_connect(timeout=15.0)
+        await asyncio.sleep(3)  # let the greeting arrive
+        greeting, said[:] = " ".join(said), []
+        turns.append({"role": "agent", "text": greeting})
+        for q in questions:
+            await agent.send_text(q)
+            for _ in range(int(wait * 2)):
+                await asyncio.sleep(0.5)
+                if said and not agent.is_connected():
+                    break
+            await asyncio.sleep(2)
+            turns += [{"role": "person", "text": q}, {"role": "agent", "text": " ".join(said)}]
+            said[:] = []
+    finally:
+        await agent.stop()
+    return turns

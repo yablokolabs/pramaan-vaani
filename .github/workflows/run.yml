@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "smoke, read, dump, check, voice, extras, letter or dub"
+        description: "smoke, read, dump, check, voice, extras, letter, dub or agent"
         default: "smoke"
       packs:
         description: "how many sample packs to read"
@@ -89,6 +89,20 @@ jobs:
           git pull --rebase && git push
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - name: chat with the Pramaan Vaani voice agent (Voice Agents)
+        if: inputs.job == 'agent'
+        run: |
+          python scripts/talk_to_agent.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/demo/agent.json
+          git commit -m "Demo: a conversation with the Pramaan Vaani voice agent" || echo "nothing to commit"
+          git pull --rebase && git push
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          SARVAM_ORG_ID: ${{ secrets.SARVAM_ORG_ID }}
+          SARVAM_WORKSPACE_ID: ${{ secrets.SARVAM_WORKSPACE_ID }}
+          SARVAM_AGENT_ID: ${{ secrets.SARVAM_AGENT_ID }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
