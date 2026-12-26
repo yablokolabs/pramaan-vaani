@@ -44,6 +44,8 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
     A question is either text or a path to an audio file. In a call session the agent only listens, so audio
     questions are streamed in as speech at real-time pace; the agent's words come back as transcripts and its
     voice as audio, which is kept per turn under the key "audio" (raw 16-bit PCM bytes, with "rate")."""
+    import time
+    seen = {"t": time.monotonic(), "first": time.monotonic()}
     said: list = []
     heard: list = []
     voice = bytearray()
@@ -64,6 +66,8 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
     async def on_audio(msg):
         import base64
         if msg.audio_base64:
+            if not voice:
+                seen["first"] = time.monotonic()
             voice.extend(base64.b64decode(msg.audio_base64))
             if msg.sample_rate:
                 rate["r"] = int(msg.sample_rate)
@@ -100,9 +104,6 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
         voice.clear()
         return t
 
-    import time
-    seen = {"t": time.monotonic()}
-
     async def settle(limit: float = 45.0):
         # wait for the agent to start answering, then until nothing new has arrived for 3 s (at most `limit` s)
         begin, n0 = time.monotonic(), (len(said), len(voice))
@@ -113,6 +114,11 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
                 seen["t"], n0 = time.monotonic(), n
             elif n != (0, 0) and time.monotonic() - seen["t"] > 3:
                 break
+        # audio arrives faster than it plays: wait until the agent has finished speaking before talking over it
+        spoken = len(voice) / 2 / rate["r"]
+        left = spoken - (time.monotonic() - seen["first"])
+        if left > 0:
+            await asyncio.sleep(left + 1.0)
 
     turns = []
     try:
@@ -121,13 +127,20 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
         turns.append(take("agent"))
         silence = b"\x00\x00" * 16000
         for q in questions:
+            if not agent.is_connected():
+                print("the agent ended the call", flush=True)
+                break
             if str(q).lower().endswith((".mp3", ".wav")):
                 pcm = pcm16(str(q))
                 step = 3200  # 100 ms at 16 kHz
                 for i in range(0, len(pcm), step):
+                    if not agent.is_connected():
+                        break
                     await agent.send_audio(pcm[i:i + step])
                     await asyncio.sleep(0.1)
                 for _ in range(15):  # 1.5 s of silence so the agent knows the person stopped
+                    if not agent.is_connected():
+                        break
                     await agent.send_audio(silence[:step])
                     await asyncio.sleep(0.1)
             else:
@@ -138,5 +151,8 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
             heard[:] = []
             turns.append(take("agent"))
     finally:
-        await agent.stop()
+        try:
+            await agent.stop()
+        except Exception:  # noqa: BLE001
+            pass
     return turns
