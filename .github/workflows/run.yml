@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "smoke, read, dump, check, voice or extras"
+        description: "smoke, read, dump, check, voice, extras, letter or dub"
         default: "smoke"
       packs:
         description: "how many sample packs to read"
@@ -64,6 +64,29 @@ jobs:
           git add docs/demo/results.json docs/demo/ask
           git commit -m "Demo: Token Factory review of each note, and spoken questions answered with Saaras" || echo "nothing to commit"
           git push
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - name: write to your employer by voice (Dictate)
+        if: inputs.job == 'letter'
+        run: |
+          python scripts/make_letter.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/demo/letter
+          git commit -m "Demo: voice note to HR through Dictate, email drafted by Sarvam 105B" || echo "nothing to commit"
+          git pull --rebase && git push
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - name: dub the demo video into Hindi (Content Studio)
+        if: inputs.job == 'dub'
+        timeout-minutes: 150
+        run: |
+          python scripts/make_dub.py --target hi-IN
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/demo/pramaan_vaani_demo_hi.mp4
+          git commit -m "Demo video dubbed into Hindi with Sarvam dubbing" || echo "nothing to commit"
+          git pull --rebase && git push
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - uses: actions/upload-artifact@v4
