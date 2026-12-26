@@ -123,6 +123,11 @@
    "form16_part_a": "demo/pack_000/form16_part_a.png",
    "form16_part_b": "demo/pack_000/form16_part_b.png",
    "ais": "demo/pack_000/ais.png"
+  },
+  "review": {
+   "agrees": true,
+   "problem": "",
+   "model": "qwen38-27b"
   }
  },
  "pack_003": {
@@ -237,6 +242,11 @@
    "form16_part_a": "demo/pack_003/form16_part_a.png",
    "form16_part_b": "demo/pack_003/form16_part_b.png",
    "ais": "demo/pack_003/ais.png"
+  },
+  "review": {
+   "agrees": true,
+   "problem": "",
+   "model": "qwen38-27b"
   }
  },
  "pack_006": {
@@ -349,6 +359,11 @@
    "form16_part_a": "demo/pack_006/form16_part_a.png",
    "form16_part_b": "demo/pack_006/form16_part_b.png",
    "ais": "demo/pack_006/ais.png"
+  },
+  "review": {
+   "agrees": false,
+   "problem": "The note adds a request to let us know after checking, which is not in the findings.",
+   "model": "qwen38-27b"
   }
  },
  "pack_007": {
@@ -485,6 +500,11 @@
    "form16_part_a": "demo/pack_007/form16_part_a.png",
    "form16_part_b": "demo/pack_007/form16_part_b.png",
    "ais": "demo/pack_007/ais.png"
+  },
+  "review": {
+   "agrees": true,
+   "problem": "",
+   "model": "qwen38-27b"
   }
  }
 }

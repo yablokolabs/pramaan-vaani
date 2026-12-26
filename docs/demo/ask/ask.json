@@ -1,0 +1,46 @@
+[
+ {
+  "lang": "hi-IN",
+  "pack": "pack_000",
+  "asked": "मेरे फॉर्म 16 और एआईएस में टैक्स अलग क्यों दिख रहा है, और अब मुझे क्या करना चाहिए?",
+  "sample_voice": "rahul",
+  "heard": {
+   "text": "Why does the tax look different in my Form 16 and AIS, and what should I do now?",
+   "language": "hi-IN"
+  },
+  "answer_en": {
+   "text": "Form 16 shows tax deducted of Rs 26,994 but AIS shows Rs 24,294, a gap of Rs 2,700. Ask employer to correct its TDS return so the full credit shows in AIS before you file. AIS shows savings interest of Rs 28,884 while Form 16 shows no other income. Declare this interest under Income from Other Sources in your return.",
+   "source": "sarvam-105b"
+  },
+  "answer": {
+   "text": "प्रपत्र 16 में 26,994 रुपये कर की कटौती दर्शाई गई है, किंतु एआईएस में 24,294 रुपये, 2,700 रुपये का अंतर। नियोक्ता से अपने टीडीएस रिटर्न को ठीक करने के लिए कहें ताकि आप फाइल करने से पहले एआईएस में पूर्ण क्रेडिट दिखाई दे। एआईएस 28,884 रुपये की बचत ब्याज दर्शाता है, जबकि फॉर्म 16 में कोई अन्य आय नहीं दर्शाई गई है। अपनी आयकर रिटर्न में अन्य स्रोतों से आय के अंतर्गत इस ब्याज की घोषणा करें।",
+   "numbers_kept": true,
+   "missing": [],
+   "model": "mayura:v1"
+  },
+  "question_audio": "ask/q0.mp3",
+  "answer_audio": "ask/a0.mp3"
+ },
+ {
+  "lang": "te-IN",
+  "pack": "pack_000",
+  "asked": "నా ఫారం 16 లో ఉన్న వడ్డీ గురించి ఏమి చేయాలి? నేను దాన్ని రిటర్న్‌లో చూపించాలా?",
+  "sample_voice": "rahul",
+  "heard": {
+   "text": "What should I do about the interest in my Form 16? Should I show it in the return?",
+   "language": "te-IN"
+  },
+  "answer_en": {
+   "text": "Your AIS shows savings interest of Rs 28,884, but your Form 16 shows no other income. Declare this interest under Income from Other Sources in your return.",
+   "source": "sarvam-105b"
+  },
+  "answer": {
+   "text": "మీ AIS ప్రకారం పొదుపు వడ్డీ 28,884 రూపాయలు చూపిస్తుంది, కానీ మీ ఫారం 16లో ఇతర ఆదాయం లేదని తెలుస్తుంది. మీ ఆదాయపు పన్ను రిటర్నులో ఇతర వనరుల నుండి వచ్చే ఆదాయం కింద ఈ వడ్డీని ప్రకటించండి.",
+   "numbers_kept": true,
+   "missing": [],
+   "model": "mayura:v1"
+  },
+  "question_audio": "ask/q1.mp3",
+  "answer_audio": "ask/a1.mp3"
+ }
+]
