@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds docs/demo/pramaan_vaani_demo.mp4 from screenshots of the live page
-# (docs/video/shot_*.png) and the Bulbul audio in docs/demo/<pack>/.
+# (docs/video/shot_*.png), the Bulbul audio in docs/demo/<pack>/ and a soft
+# background music bed made by scripts/make_music.py.
 # Needs ffmpeg and the DejaVu fonts. Run from the repo root: bash scripts/make_video.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -37,11 +38,17 @@ card "Pramaan Vaani" "Checks your Form 16 against your AIS and tells you what to
 cap "$D/pack_000/form16_part_a.png" "" 4 "Input: a Form 16 and an AIS (synthetic samples), read by Sarvam Document AI" seg_01.mp4
 cap "$S/shot_1.png" "$D/pack_000/en-IN.mp3" "" "Two problems found. Note written by Sarvam 105B, read aloud by Bulbul" seg_02.mp4
 cap "$S/shot_2.png" "$D/pack_000/hi-IN.mp3" 22 "Hindi: translated by Mayura, every rupee amount kept" seg_03.mp4
-cap "$S/shot_3.png" "$D/pack_000/ta-IN.mp3" 22 "Tamil: one of 10 Indian languages" seg_04.mp4
+cap "$S/shot_3.png" "$D/pack_000/te-IN.mp3" 22 "Telugu: one of 10 Indian languages" seg_04.mp4
 cap "$S/shot_4.png" "$D/pack_007/en-IN.mp3" "" "Hidden instruction to the AI found: nothing on that page is trusted" seg_05.mp4
 cap "$S/shot_5.png" "$D/pack_006/en-IN.mp3" "" "Handwritten fix: an unclear figure is flagged, never guessed" seg_06.mp4
 cap "$S/shot_6.png" "" 8 "Sarvam Prism decides when a value needs a person to check" seg_07.mp4
 card "Try it" "yablokolabs.github.io/pramaan-vaani" 5 seg_08.mp4
-ffmpeg -y -v error -f concat -safe 0 -i list.txt -c copy "$D/pramaan_vaani_demo.mp4"
+ffmpeg -y -v error -f concat -safe 0 -i list.txt -c copy voice.mp4
+DUR="$(ffprobe -v error -show_entries format=duration -of csv=p=0 voice.mp4)"
+python3 "$ROOT/scripts/make_music.py" "$DUR" music.wav >/dev/null
+# Music sits low and dips further whenever Bulbul is speaking.
+ffmpeg -y -v error -i voice.mp4 -i music.wav -filter_complex \
+  "[0:a]asplit=2[v1][v2];[1:a]volume=0.22[m];[m][v2]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=700[md];[v1][md]amix=inputs=2:duration=first:normalize=0[a]" \
+  -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 128k -ar 44100 "$D/pramaan_vaani_demo.mp4"
 rm -rf "$W"
 echo "Wrote $D/pramaan_vaani_demo.mp4"
