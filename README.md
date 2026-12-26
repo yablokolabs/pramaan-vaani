@@ -2,7 +2,7 @@
 
 **Live demo:** https://yablokolabs.github.io/pramaan-vaani/
 
-**Demo video (2 min 44 s):** https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo.mp4
+**Demo video (2 min 44 s):** https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo.mp4 (dubbed into Hindi with Sarvam's dubbing: https://yablokolabs.github.io/pramaan-vaani/demo/pramaan_vaani_demo_hi.mp4)
 
 Check your Form 16 against your AIS before you file, and hear what to fix in your own language.
 
@@ -43,6 +43,7 @@ Every salaried person in India checks Form 16 against the Annual Information Sta
 - **Day 4 (Dec 27):** two more Sarvam products.
   - **Token Factory** gives every note a second opinion from Qwen. On the 4 demo packs it agreed with 3 and flagged 1: on the handwritten-fix pack, 105B had added "let us know once you have had a look", which is not in the findings. The number check had passed that note, because it added no number. New runs now fall back to the fixed wording when this happens.
   - **Saaras** hears spoken questions. Two sample questions, one in Hindi and one in Telugu, were transcribed correctly into English, answered from the findings, and read back in the same language.
+  - **Content Studio** dubbed the whole demo video into Hindi (`scripts/make_dub.py`), so a Hindi speaker can follow the walkthrough.
   - **Dictate** turns a voice note into the email to HR. A Hindi voice note asking HR to fix the April to June TDS came out as clean Hindi text, and 105B turned it into a short English email with the Rs 26,994, Rs 24,294 and Rs 2,700 from the findings.
 
 ## What is reused
