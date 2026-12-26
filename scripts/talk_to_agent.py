@@ -20,6 +20,7 @@ for t in turns:
     if audio:
         f = out / f"a{n}.mp3"; n += 1
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", "-",
+                        "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
                         "-b:a", "64k", str(f)], input=audio, check=True)
         t["audio"] = f"agent/{f.name}"
     print(f"{t['role']:>6}: {t['text']}")

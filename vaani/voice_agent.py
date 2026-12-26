@@ -131,7 +131,7 @@ async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
                 print("the agent ended the call", flush=True)
                 break
             if str(q).lower().endswith((".mp3", ".wav")):
-                pcm = pcm16(str(q))
+                pcm = b"\x00\x00" * 24000 + pcm16(str(q))  # 1.5 s lead-in so the start isn't clipped
                 step = 3200  # 100 ms at 16 kHz
                 for i in range(0, len(pcm), step):
                     if not agent.is_connected():
