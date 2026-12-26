@@ -31,30 +31,55 @@ def config(findings: list, kind: InteractionType = InteractionType.CHAT, sample_
         agent_variables={"findings": " ".join(x["text"] for x in findings)})
 
 
-async def chat(findings: list, questions: list, wait: float = 20.0) -> list:
-    """Ask the agent each question in turn (text) and collect what it says back."""
+def pcm16(path: str, rate: int = 16000) -> bytes:
+    """Decode an audio file to raw 16-bit mono PCM (needs ffmpeg)."""
+    import subprocess
+    return subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "s16le", "-ac", "1", "-ar", str(rate), "-"],
+                          check=True, capture_output=True).stdout
+
+
+async def chat(findings: list, questions: list, wait: float = 25.0) -> list:
+    """Talk to the agent and collect each turn.
+
+    A question is either text or a path to an audio file. In a call session the agent only listens, so audio
+    questions are streamed in as speech at real-time pace; the agent's words come back as transcripts and its
+    voice as audio, which is kept per turn under the key "audio" (raw 16-bit PCM bytes, with "rate")."""
     said: list = []
+    heard: list = []
+    voice = bytearray()
+    rate = {"r": 16000}
 
     async def on_text(msg):
         text = getattr(msg, "text", None) or getattr(msg, "content", None)
         if text:
             said.append(str(text))
 
+    async def on_transcript(msg):
+        (said if str(msg.role) == "bot" else heard).append(msg.content)
+
+    async def on_audio(msg):
+        import base64
+        if msg.audio_base64:
+            voice.extend(base64.b64decode(msg.audio_base64))
+            if msg.sample_rate:
+                rate["r"] = int(msg.sample_rate)
+
     key = SecretStr(os.environ.get("SARVAM_AGENT_KEY", "").strip() or api_key())
-    agent, errors = None, []
+    agent, kind, errors = None, None, []
     # Try a text chat first, then a call session (an agent made as a phone agent may only allow calls),
     # each with the latest committed version and then with version 1 pinned.
-    for kind in (InteractionType.CHAT, InteractionType.CALL):
+    for k in (InteractionType.CHAT, InteractionType.CALL):
         for version in (None, 1):
-            a = AsyncSamvaadAgent(api_key=key, config=config(findings, kind, version=version), text_callback=on_text)
+            a = AsyncSamvaadAgent(api_key=key, config=config(findings, k, version=version), text_callback=on_text,
+                                  transcript_callback=on_transcript, audio_callback=on_audio)
             try:
                 await a.start()
                 await a.wait_for_connect(timeout=15.0)
-                agent = a
-                print(f"connected: {kind.value}, version {version or 'latest'}")
+                agent, kind = a, k
+                print(f"connected: {k.value}, version {version or 'latest'}")
                 break
             except Exception as e:  # noqa: BLE001
-                errors.append(f"{kind.value}/v{version or 'latest'}: {e}")
+                errors.append(f"{k.value}/v{version or 'latest'}: {e}")
                 try:
                     await a.stop()
                 except Exception:  # noqa: BLE001
@@ -63,20 +88,46 @@ async def chat(findings: list, questions: list, wait: float = 20.0) -> list:
             break
     if agent is None:
         raise RuntimeError("could not reach the agent: " + "; ".join(errors))
+
+    def take(role: str, extra: dict | None = None) -> dict:
+        t = {"role": role, "text": " ".join(said).strip(), "audio": bytes(voice), "rate": rate["r"]}
+        said[:] = []
+        voice.clear()
+        return t
+
+    async def settle():
+        # wait for the agent to start answering, then for its answer to finish
+        for _ in range(int(wait * 2)):
+            await asyncio.sleep(0.5)
+            if said or voice:
+                break
+        last = -1
+        while len(voice) != last:
+            last = len(voice)
+            await asyncio.sleep(2.5)
+
     turns = []
     try:
-        await asyncio.sleep(3)  # let the greeting arrive
-        greeting, said[:] = " ".join(said), []
-        turns.append({"role": "agent", "text": greeting})
+        await settle()
+        turns.append(take("agent"))
+        silence = b"\x00\x00" * 16000
         for q in questions:
-            await agent.send_text(q)
-            for _ in range(int(wait * 2)):
-                await asyncio.sleep(0.5)
-                if said and not agent.is_connected():
-                    break
-            await asyncio.sleep(2)
-            turns += [{"role": "person", "text": q}, {"role": "agent", "text": " ".join(said)}]
-            said[:] = []
+            if str(q).lower().endswith((".mp3", ".wav")):
+                pcm = pcm16(str(q))
+                step = 3200  # 100 ms at 16 kHz
+                for i in range(0, len(pcm), step):
+                    await agent.send_audio(pcm[i:i + step])
+                    await asyncio.sleep(0.1)
+                for _ in range(15):  # 1.5 s of silence so the agent knows the person stopped
+                    await agent.send_audio(silence[:step])
+                    await asyncio.sleep(0.1)
+            else:
+                await agent.send_text(q)
+            await settle()
+            await asyncio.sleep(1)
+            turns.append({"role": "person", "text": " ".join(heard).strip() or str(q), "asked": str(q)})
+            heard[:] = []
+            turns.append(take("agent"))
     finally:
         await agent.stop()
     return turns

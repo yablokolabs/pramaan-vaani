@@ -95,7 +95,7 @@ jobs:
           python scripts/talk_to_agent.py
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add docs/demo/agent.json
+          git add docs/demo/agent
           git commit -m "Demo: a conversation with the Pramaan Vaani voice agent" || echo "nothing to commit"
           git pull --rebase && git push
         env:
